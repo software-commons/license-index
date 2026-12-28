@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "web:turn79view1",
+      "dependency": {
+        "id": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-publisher-source",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://opensource.org/license/bsd-3-clause",
+      "retrieved_at": "2026-12-15T03:21:19Z",
+      "source": {
+        "id": "bsd-3-clause-osi-rendered-notice-20261215",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-publisher-source",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Current complete publisher rendering supports the bounded negative search; the current rendering was not falsely represented as a new byte-identical API acquisition."
+    }
+  ],
+  "claim": {
+    "id": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-term",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "f3f8c81fb56c2e67d0aab83f2f57459b618a937b5d07804b2ea78db5ab10360a",
+  "conclusion": "supported",
+  "id": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-term-research",
+  "kind": "verification",
+  "limitations": [
+    "This finding describes only the absence of the named express provision in the exact publisher edition; it does not decide rights, duties, enforceability, or applicable law.",
+    "A particular work may carry an adoption notice or separately authorized additional terms.",
+    "Independent review and publication selection remain pending."
+  ],
+  "phase": "research",
+  "reasoning": "Complete exact publisher text and the consumer question were checked for the named express provision only.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-15T03:25:23Z",
+    "execution": "01a277b0-351a-7c40-bed2-924896fd8529",
+    "harness": "codex-desktop",
+    "model": "GPT-6",
+    "started": "2026-12-15T03:12:46Z",
+    "trace": {
+      "path": "sces/artifacts/full-profile-absence-batch-20261215/source-receipts.jsonl",
+      "sha256": "d38a0fd0553009ef1319696b1a9b5b12668d81dd1208efe74a5e800d1fd40869"
+    }
+  }
+}

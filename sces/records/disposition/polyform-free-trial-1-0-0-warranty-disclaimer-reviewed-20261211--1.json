@@ -1,0 +1,25 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "polyform-free-trial-1-0-0-warranty-disclaimer-reviewed-20261211",
+  "kind": "disposition",
+  "reason": "Exact PolyForm Free Trial 1.0.0 publisher terms support this scoped claim after source-first research and fresh independent review. No license-work adoption or normalized question projection is inferred.",
+  "recorded": "2026-12-11T07:27:01Z",
+  "research": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}

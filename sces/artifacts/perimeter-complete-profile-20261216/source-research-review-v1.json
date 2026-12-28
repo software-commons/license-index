@@ -1,0 +1,59 @@
+{
+  "manifest_verified": {
+    "result": true,
+    "sha256": "ee226ef25dd2a5e84809411cdd96f1c2f2d256b43eb1aa6c948aca7d33954e63",
+    "entries_checked": 129,
+    "mismatches": 0
+  },
+  "source_verified": {
+    "result": true,
+    "bytes": 4529,
+    "sha256": "5c7a5ccd847fcc285dda039e511ba013693fe979dfc5faee47f6fb59c7add337",
+    "detail": "The packet source matches the previously reacquired immutable publisher source. All 14 handoff span hashes and the proposed full-source citations match."
+  },
+  "context_verified": {
+    "result": true,
+    "detail": "The frozen handoff matches its supplied hash, identifies the canonical Perimeter entity and qualified release, and preserves the two retained claims and their conditions. Proposed claim subjects match that entity. This does not establish qualification."
+  },
+  "rows_checked": 31,
+  "row_results": [
+    {"attribute":"use_software","term":"accept","mapping":"accept","reason":"The permitted-purpose boundary and fair-use counterpoint are retained."},
+    {"attribute":"commercial_use","term":"accept","mapping":"accept","reason":"Commercial use is conditional on the permitted-purpose boundary."},
+    {"attribute":"commercial_revenue_threshold","term":"accept","mapping":"accept","reason":"No revenue threshold is stated; the noncompete boundary remains."},
+    {"attribute":"commercial_redistribution","term":"accept","mapping":"accept","reason":"The separate distribution grant and the boundary for permitted changes are preserved."},
+    {"attribute":"competing_product_use","term":"accept","mapping":"accept","reason":"The finding is bounded by purpose and fact-specific competition."},
+    {"attribute":"modify_software","term":"accept","mapping":"accept","reason":"The changes grant is limited to permitted purposes."},
+    {"attribute":"share_modifications","term":"accept","mapping":"accept","reason":"Distribution covers changes permitted by the changes grant, subject to notices."},
+    {"attribute":"redistribute_source","term":"accept","mapping":"accept","reason":"The source-copy route relies on the separate distribution grant and preserves the modified-copy boundary."},
+    {"attribute":"redistribute_binary","term":"accept","mapping":"accept","reason":"The binary-copy route relies on the separate distribution grant and preserves the modified-copy boundary."},
+    {"attribute":"provide_coverage_statement","term":"accept","mapping":"accept","reason":"The specified coverage statement is not expressly required; notice duties remain distinct."},
+    {"attribute":"provide_license_text_with_copies","term":"revise","mapping":"revise","reason":"The factual text-or-URL observation is sound, but the premise is classified as permission although Notices imposes an alternative obligation. Use an obligation predicate and update the dependent mapping."},
+    {"attribute":"pass_on_original_offer_notice","term":"accept","mapping":"accept","reason":"The compound notice question remains unresolved because supplied line contents vary."},
+    {"attribute":"source_disclosure","term":"accept","mapping":"accept","reason":"No express compiled-copy source-disclosure duty is identified."},
+    {"attribute":"reciprocity_file","term":"accept","mapping":"accept","reason":"No express file-level reciprocity is stated; the no-sublicensing counterpoint remains."},
+    {"attribute":"reciprocity_work","term":"accept","mapping":"accept","reason":"No express whole-work reciprocity is stated; other component rights remain open."},
+    {"attribute":"preserve_copyright_notice","term":"revise","mapping":"revise","reason":"The bounded Required Notice observation describes an obligation, but the premise is classified as permission. Use an appropriate notice-obligation predicate and update the dependent mapping."},
+    {"attribute":"give_attribution","term":"accept","mapping":"accept","reason":"The general author-credit question remains unresolved despite conditional Required Notice duties."},
+    {"attribute":"mark_changes","term":"accept","mapping":"accept","reason":"No express change-marking duty is stated."},
+    {"attribute":"copyright_grant","term":"accept","mapping":"accept","reason":"The three copyright grant routes and their different boundaries are distinguished."},
+    {"attribute":"patent_grant","term":"accept","mapping":"accept","reason":"The licensor's use-related patent grant does not resolve the broader contributor question."},
+    {"attribute":"trademark_use","term":"accept","mapping":"accept","reason":"The absence of express promotional trademark permission is bounded and does not decide outside rights."},
+    {"attribute":"promotional_name_use","term":"revise","mapping":"revise","reason":"The catalog asks about promoting the software, while both scopes specify endorsing or promoting derived products. Align the activity scope with the question and update the binding."},
+    {"attribute":"hosted_service_use","term":"accept","mapping":"accept","reason":"A service can be a competing product, but hosting alone does not establish competition."},
+    {"attribute":"network_source_offer","term":"accept","mapping":"accept","reason":"No express network-user source-offer duty is stated."},
+    {"attribute":"ai_training","term":"accept","mapping":"accept","reason":"The compound training question remains unresolved rather than treating silence as permission."},
+    {"attribute":"warranty_disclaimer","term":"revise","mapping":"revise","reason":"Both scopes and the binding identify a BSD four-clause documentary template as the material. Replace it with the relevant Perimeter covered-software scope."},
+    {"attribute":"liability_limit","term":"revise","mapping":"revise","reason":"Both scopes and the binding identify a BSD four-clause documentary template as the material. Replace it with the relevant Perimeter covered-software scope."},
+    {"attribute":"termination_for_breach","term":"accept","mapping":"accept","reason":"The corrected first-written-notice language preserves conditional continuation, the 32-day period, and the separate patent-defense trigger."},
+    {"attribute":"reinstatement_after_cure","term":"accept","mapping":"accept","reason":"Timely continuation is distinguished from reinstatement after termination."},
+    {"attribute":"governing_law","term":"accept","mapping":"accept","reason":"The text names no governing jurisdiction."},
+    {"attribute":"special_exception","term":"accept","mapping":"accept","reason":"The broad compound question remains unresolved; fair use and conditional continuation are described without inventing a noncompete exception."}
+  ],
+  "material_issues": [
+    "Five term/mapping pairs require correction: two obligation predicates, one promotional activity scope, and two BSD-template material scopes.",
+    "The proposed source dependencies cite the complete 4,529-byte source. Their hashes match; the 14 separately verified section spans provide finer-grained context.",
+    "The first-notice correction and unresolved compound questions must survive any revision. The separate distribution grant must remain distinct from permitted-purpose use and changes.",
+    "Hash integrity, structural registration and synthetic projection do not establish SCES qualification. No files were edited and no review records were emitted."
+  ],
+  "overall_verdict": "corrections_required"
+}

@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-07832654-64c9-43a5-84ea-6bacc0880514",
+      "dependency": {
+        "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:11:05Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official edition and whole-response digest match. Notices identifies the recipients, the terms-or-URL option, and the supplied plain-text lines the distributor must pass on."
+    }
+  ],
+  "claim": {
+    "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "059e4a8219882d1411d8e321b4837030f9953c87e3ee186b4877fa9e2b9466ec",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Actual notice contents, delivery arrangements, work adoption, and enforceability remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The attribution mapping is conditional on passing a covered copy and on the licensor having supplied applicable Required Notice lines. Delivery of those lines is mandatory when the conditions apply.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:13:39Z",
+    "execution": "01a26427-d113-76b2-94f3-9d6b4f16ffe6",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:11:01Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a26427-d113-76b2-94f3-9d6b4f16ffe6-publisher-receipt.jsonl",
+      "sha256": "0341cf5813f96d7d22fa265cc5a9fb9294508eac8c67a65bef61656c767f32b2"
+    }
+  }
+}

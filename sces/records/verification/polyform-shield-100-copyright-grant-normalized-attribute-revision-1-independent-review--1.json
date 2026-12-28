@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-copyright-grant-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-copyright-grant-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The exact official response matches the binding. Copyright License and the separate distribution and changes grants directly answer the shared question. Acceptance, permitted purpose, and No Other Rights preserve the boundaries, while the patent clauses govern a separate grant."
+    }
+  ],
+  "challenge": {
+    "method": "Tested copying within a permitted purpose, changing and distributing a copy, sublicensing, and a written patent allegation.",
+    "results": "The express copyright grant covers otherwise infringing acts for permitted purposes, with changes and distribution governed by separate clauses. No Other Rights bars sublicensing and transfer. A written patent allegation triggers the distinct patent-defense rule.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-copyright-grant-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "14748703b68f860b396699ccc7767b33159282c7e0f07d24e430a706b232a536",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-copyright-grant-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The mapping leaves ownership, particular-work adoption and legal enforceability open."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The research conclusion survives the distinction between the general copyright license and the specific terms governing modification and distribution.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "c9a7981f9aa5b6c46578518db5840b648c2f570df19e7c38872cc1ae59a33c94"
+    }
+  }
+}

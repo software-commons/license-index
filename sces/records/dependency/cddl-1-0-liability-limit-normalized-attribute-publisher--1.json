@@ -1,0 +1,20 @@
+{
+  "kind": "dependency",
+  "id": "cddl-1-0-liability-limit-normalized-attribute-publisher",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "cddl-1-0-liability-limit-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "source",
+    "id": "cddl-1-0-oracle-governing-text",
+    "revision": 1
+  },
+  "relation": "context",
+  "citation": {
+    "locator": "Exact Oracle cddl-1-0 publisher text supporting cddl-1-0-specified-damages-limit and its recorded scope; source SHA-256 80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+    "modality": "descriptive"
+  }
+}

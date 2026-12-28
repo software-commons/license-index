@@ -1,0 +1,25 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-reviewed-20261211",
+  "kind": "disposition",
+  "reason": "Exact PolyForm Noncommercial 1.0.0 publisher terms support this scoped normalized question claim after source-first research and fresh independent review. No license-work adoption is inferred.",
+  "recorded": "2026-12-11T08:05:14Z",
+  "research": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "verification": "independently-reviewed"
+}

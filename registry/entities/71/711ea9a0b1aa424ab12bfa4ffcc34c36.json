@@ -1,0 +1,25 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "clause_key": "original-distribution-v2-joint",
+  "crosswalks": [],
+  "id": "711ea9a0b1aa424ab12bfa4ffcc34c36",
+  "identity_claim": {
+    "id": "original-distribution-v2-joint-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "clause-id": "original-distribution-v2-joint",
+    "clause-version": "0.1.0",
+    "edition": "original-distribution-v2-0.1.0",
+    "provenance": "sha256:ccba39b7b45004995e42d0e9a12f5052f842b32f4cd40717236a8dd5a4c46863",
+    "representation": "controlled-git-source-candidate",
+    "revision": "ccba39b7b45004995e42d0e9a12f5052f842b32f4cd40717236a8dd5a4c46863"
+  },
+  "kind": "clause",
+  "name": "original-distribution-v2-joint",
+  "relations": [],
+  "state": "active"
+}

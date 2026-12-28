@@ -1,0 +1,11 @@
+{
+  "schema": "software-commons/v23-whole-package-qualification-method-v1",
+  "status": "research-candidate-only",
+  "source_commit": "714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c",
+  "procedure": [
+    "Verify exact frozen grant, risk, and coverage text hashes and the candidate record and rule digests.",
+    "For each derived meaning or composition claim, recompute its machine-readable binding from the cited source text, record, profile, and deterministic catalog projection.",
+    "Check the one-offeror entire-file scope, complete coverage row grammar, grant-risk-coverage ordering, and required authority attestation without inferring actual software title.",
+    "Keep the owner-held grant and bounded project risk acceptance distinct from proof of external wording rights; stop affected use on known competing claims."
+  ]
+}

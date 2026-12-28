@@ -1,0 +1,37 @@
+{
+  "id": "original-noncommercial-v1-package",
+  "kind": "package_profile",
+  "member_clause_ids": [
+    "original-noncommercial-v1-grant",
+    "original-noncommercial-v1-risk",
+    "original-noncommercial-v1-coverage"
+  ],
+  "message": "The noncommercial grant requires its risk and coverage terms.",
+  "profile_entity_id": "0b14fe84b7d7443eba0c065bf6e6886c",
+  "profile_key": "original-noncommercial-v1-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-noncommercial-v1-package-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "commercial_redistribution",
+    "commercial_use",
+    "copyright_grant",
+    "hosted_service_use",
+    "liability_limit",
+    "mark_changes",
+    "modify_software",
+    "pass_on_original_offer_notice",
+    "provide_coverage_statement",
+    "provide_license_text_with_copies",
+    "redistribute_binary",
+    "redistribute_source",
+    "share_modifications",
+    "use_software",
+    "warranty_disclaimer"
+  ],
+  "version": "0.1.0",
+  "when": []
+}

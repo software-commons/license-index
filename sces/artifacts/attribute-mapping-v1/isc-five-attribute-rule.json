@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "status": "candidate-method-not-qualified",
+  "source": {
+    "kind": "source",
+    "id": "isc-reference-covered-software-terms",
+    "revision": 1
+  },
+  "source_sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+  "vocabulary_version": "1.1.0",
+  "rules": [
+    {
+      "attribute": "use_software",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "output_state": "conditional",
+      "scope": {
+        "activity": "use-copy-modify-and-or-distribute",
+        "edition": "isc-publisher-reference-and-or",
+        "material": "software-under-exact-captured-isc-terms"
+      },
+      "conditions": [
+        "The software is within an actual grant on these exact terms.",
+        "The indicated copyright notice and permission notice appear in all copies."
+      ],
+      "rationale": "Retain the claim's covered Program/Software and modification conditions; GPLv3 claim is unmodified Program only."
+    },
+    {
+      "attribute": "commercial_use",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "output_state": "conditional",
+      "scope": {
+        "activity": "use-copy-modify-and-or-distribute",
+        "edition": "isc-publisher-reference-and-or",
+        "material": "software-under-exact-captured-isc-terms"
+      },
+      "conditions": [
+        "The software is within an actual grant on these exact terms.",
+        "The indicated copyright notice and permission notice appear in all copies."
+      ],
+      "rationale": "The ISC grant says any purpose, with or without a fee, for software actually under the exact grant."
+    },
+    {
+      "attribute": "modify_software",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "output_state": "conditional",
+      "scope": {
+        "activity": "use-copy-modify-and-or-distribute",
+        "edition": "isc-publisher-reference-and-or",
+        "material": "software-under-exact-captured-isc-terms"
+      },
+      "conditions": [
+        "The software is within an actual grant on these exact terms.",
+        "The indicated copyright notice and permission notice appear in all copies."
+      ],
+      "rationale": "Permission applies only to material covered by the selected edition and its conditions."
+    },
+    {
+      "attribute": "share_modifications",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "output_state": "conditional",
+      "scope": {
+        "activity": "use-copy-modify-and-or-distribute",
+        "edition": "isc-publisher-reference-and-or",
+        "material": "software-under-exact-captured-isc-terms"
+      },
+      "conditions": [
+        "The software is within an actual grant on these exact terms.",
+        "The indicated copyright notice and permission notice appear in all copies."
+      ],
+      "rationale": "Distribution permission remains subject to each selected claim's notice and other conditions."
+    }
+  ],
+  "excluded": [
+    {
+      "attribute": "redistribute_source",
+      "reason": "Selected software grant does not distinguish source form."
+    },
+    {
+      "attribute": "copyright_grant",
+      "reason": "Already selected in qualified 0.2.75 release; reuse exact existing claim rather than draft a duplicate."
+    }
+  ]
+}

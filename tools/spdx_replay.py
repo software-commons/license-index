@@ -9,7 +9,7 @@ from urllib.request import Request, build_opener
 from xml.etree.ElementTree import ParseError
 
 from .qualification import _blob_hash, _git, _git_blobs
-from .reconcile import DATA_REPOSITORY, RELEASE, SOURCE_REPOSITORY, load_release, reconcile
+from .reconcile import DATA_REPOSITORY, RELEASE, SOURCE_REPOSITORY, load_release, open_pinned_get, reconcile
 from .records import DATA_COMMIT, HEX_256, DataError, NoRedirects, decode, encode, require
 
 CHUNK_BYTES = 1024 * 1024
@@ -29,7 +29,7 @@ def archive_pin(source):
 def fetch_archive(source, destination):
     url, size = archive_pin(source)
     request = Request(url, headers={"Accept-Encoding": "identity", "User-Agent": "software-commons-license-index"})
-    with build_opener(NoRedirects()).open(request, timeout=60) as reply, destination.open("xb") as output:
+    with open_pinned_get(build_opener(NoRedirects()), request, timeout=60) as reply, destination.open("xb") as output:
         require(reply.status == 200, "SPDX archive download did not return a complete response")
         remaining = size
         while remaining:

@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "fail",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "fail",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "The exact publisher form directly supports the grant language and defense triggers. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [94,3130). The source leaves the application of the frozen mandatory evaluation condition to patent-only use unresolved. The competing readings do not establish a direct contradiction."
+    }
+  ],
+  "challenge": {
+    "method": "Tested patent-only operation after the evaluation window against Patent License, Acceptance, Free Trial, the definition of Use, and Violations. Compared a written infringement assertion by the recipient with one by the recipient’s company.",
+    "results": "Patent License covers licensable claims infringed by using the software and expressly includes claims the licensor later becomes able to license. The recipient’s written assertion ends the patent license immediately, while the company’s assertion ends it immediately for work on its behalf. The definition of Use reaches acts requiring a patent license, but Free Trial identifies a permitted purpose and the patent grant has no express permitted-purpose cross-reference. Violations presupposes a violation or uncovered act and does not resolve the scope of patent-only operation.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-patent-grant",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "75ec7b4c61d5c6b76e1ce14214d5220ab97697a9fe75b969beb161ab75b64592",
+  "conclusion": "inconclusive",
+  "id": "polyform-free-trial-1-0-0-patent-grant-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Coverage of any particular patent, adoption by any particular work, and enforceability remain unverified.",
+    "The shared question concerns contributor grants. The clause names the licensor, so a contributor projection requires separate evidence."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The express patent grant and its defense triggers are supported. The exact frozen claim also requires the evaluation condition across licensed use, and the governing text does not settle that condition for patent-only use.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "fefbfb182725e702551cc4709b8b0367c3280f9badf0fd11f17e9d88f01c5da7"
+    }
+  }
+}

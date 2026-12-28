@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
-from .li_install import InstallError, write_license
+from .atomic_file import InstallError, write_license
 from .qualification import _exact_file
 from .records import ROOT, DataError, HEX_256, NoRedirects, decode, encode, require
 

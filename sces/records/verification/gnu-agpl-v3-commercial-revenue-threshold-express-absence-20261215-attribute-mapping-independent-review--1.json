@@ -1,0 +1,55 @@
+{
+  "kind": "verification",
+  "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-attribute-mapping-independent-review",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+    "revision": 1
+  },
+  "claim_sha256": "67330316ab91bc828d159e405da03acf87a61a73391ea670a5ef8198abc348f1",
+  "phase": "independent-review",
+  "conclusion": "supported",
+  "acquisitions": [],
+  "assessments": [
+    {
+      "dependency": {
+        "kind": "dependency",
+        "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-mapping-premise",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "outcome": "supports",
+      "reasoning": "Complete 585-line FSF text: preamble and §§4, 6, 10 address prices, fees and charges; §6c uses 'noncommercially' for an occasional source-offer path. None conditions commercial permission on the recipient's revenue. §7 and work-specific additions limit extrapolation beyond the publisher edition. Mapping checked against exact consumer question and term premise; state means only omission of the named express provision."
+    }
+  ],
+  "challenge": {
+    "targeted": true,
+    "method": "Independently read the whole official notice/text; search direct and synonymous expressions; test contrary grant, price, fee, local-law and additional-term passages; compare exact consumer question, edition, material, activity and conditions.",
+    "results": "Complete 585-line FSF text: preamble and §§4, 6, 10 address prices, fees and charges; §6c uses 'noncommercially' for an occasional source-offer path. None conditions commercial permission on the recipient's revenue. §7 and work-specific additions limit extrapolation beyond the publisher edition. Mapping checked against exact consumer question and term premise; state means only omission of the named express provision."
+  },
+  "reasoning": "Supported solely as absence of a named express provision in the exact publisher edition. No legal permission, duty or applicable-law conclusion follows.",
+  "limitations": [
+    "Work-specific adoption and additional terms remain unproved.",
+    "The current official rendering and the separately retained publisher text were inspected; the retained text hash matched the registered source."
+  ],
+  "run": {
+    "agent": "codex",
+    "harness": "codex-desktop",
+    "model": "GPT-6",
+    "execution": "01a277be-3e77-7e93-8ff2-0331b446c06f",
+    "started": "2026-12-15T03:30:17Z",
+    "completed": "2026-12-15T03:34:40Z",
+    "trace": {
+      "path": "sces/artifacts/full-profile-absence-independent-review-20261215/01a277be-3e77-7e93-8ff2-0331b446c06f-source-receipts.jsonl",
+      "sha256": "f259f273fa3ad85b462a626fae9615b6fae8be13be1e53bf180a9b1b54a0fe64"
+    }
+  }
+}

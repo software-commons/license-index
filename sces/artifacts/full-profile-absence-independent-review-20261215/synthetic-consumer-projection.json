@@ -1,0 +1,39 @@
+{
+  "facts": [
+    {
+      "edition": "bsd-2-clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "state": "explicit_absence"
+    },
+    {
+      "edition": "bsd-2-clause",
+      "attribute_id": "governing_law",
+      "state": "explicit_absence"
+    },
+    {
+      "edition": "bsd-3-clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "state": "explicit_absence"
+    },
+    {
+      "edition": "bsd-3-clause",
+      "attribute_id": "governing_law",
+      "state": "explicit_absence"
+    },
+    {
+      "edition": "gnu-agpl-v3",
+      "attribute_id": "commercial_revenue_threshold",
+      "state": "explicit_absence"
+    },
+    {
+      "edition": "gnu-agpl-v3",
+      "attribute_id": "governing_law",
+      "state": "explicit_absence"
+    }
+  ],
+  "counts": {
+    "explicit_absence": 6,
+    "permit": 0,
+    "prohibit": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "manifest_verified": {
+    "result": true,
+    "sha256": "18832369e29fdf95789a04195083accee64c0619d9f31c91f35fa98d597473e0",
+    "listed_files_verified": 142
+  },
+  "claims_unchanged": true,
+  "context_issues_closed": true,
+  "all_33_prior_row_acceptances_retained": true,
+  "overall_verdict": "pass",
+  "residual_issue": "The matrix retains the historical no-acquisition statement, but the bound closure note identifies the original review as historical and records the later matching 3,314-byte acquisition. The unlisted sces/adoption.json is outside the 142-file manifest; the source, method, matrix, and context files requested for this review are bound."
+}

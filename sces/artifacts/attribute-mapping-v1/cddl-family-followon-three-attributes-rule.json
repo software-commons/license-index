@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "status": "candidate-rule-pending-independent-review",
+  "vocabulary_version": "1.1.0",
+  "vocabulary_sha256": "974f95937be13e95249e06466c84da976aa9f65fb550cc75cc7576f1b043b9bc",
+  "rules": [
+    {
+      "edition": "cddl-1-0",
+      "attribute": "patent_grant",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-0-contributor-patent-grant",
+        "revision": 2
+      },
+      "premise_sha256": "69d12e3531ef29c2b75fcfa91b056a8b5375bfc62c1ee52d3313efc3f3fe51a4",
+      "activity": "exercise-contributor-patent-rights",
+      "material": "contributor-modifications-and-contributor-version",
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 1.11. up to heading 3. bytes [2026,6216), SHA-256 f68983338201d2b715b3d231d6489e1ee327c4eb83df966765c3079e5cc07dfa",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "The conditional answer remains limited to the selected premise's parties, covered material, triggers, exclusions, and activity; no broader permission or duty is inferred."
+    },
+    {
+      "edition": "cddl-1-0",
+      "attribute": "preserve_copyright_notice",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-0-modification-notices",
+        "revision": 2
+      },
+      "premise_sha256": "a0b4cb1630b92bccf813440061f81d02ff2dabde12e49b95886fc14036b69e51",
+      "activity": "prepare-covered-modifications",
+      "material": "modifications-and-existing-covered-software-notices",
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 3.3. up to heading 3.4. bytes [7219,7610), SHA-256 217716542d0f646bab92d5228a38d6c04d58cb49f51eff4094ce9339278b3924",
+          "modality": "required"
+        }
+      ],
+      "mapping_limit": "The conditional answer remains limited to the selected premise's parties, covered material, triggers, exclusions, and activity; no broader permission or duty is inferred."
+    },
+    {
+      "edition": "cddl-1-0",
+      "attribute": "redistribute_binary",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-0-different-executable-terms",
+        "revision": 2
+      },
+      "premise_sha256": "340e3f9f429352ef5107316c0a496a6c87016f3f046ec8e83b15563cd81b00b9",
+      "activity": "distribute-executable-under-different-terms",
+      "material": "covered-software-in-executable-form",
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 3.5. up to heading 3.6. bytes [8471,9397), SHA-256 18acdcfdd80e3ac0f8f268f51b81943c2840e90028e240bba8cfe78a8e32b27e",
+          "modality": "permitted"
+        }
+      ],
+      "mapping_limit": "The conditional answer remains limited to the selected premise's parties, covered material, triggers, exclusions, and activity; no broader permission or duty is inferred."
+    },
+    {
+      "edition": "cddl-1-1",
+      "attribute": "patent_grant",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-1-contributor-patent-grant",
+        "revision": 2
+      },
+      "premise_sha256": "7f532b38ecdeba7889f8d1733ba9cef6891c39611cbaa796585e32421c2eb956",
+      "activity": "exercise-contributor-patent-rights",
+      "material": "contributor-modifications-and-contributor-version",
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 1.11. up to heading 3. bytes [1881,6067), SHA-256 6506d89a8f3f1606993220c9df48643512e87727602146df2ec154262e9645a4",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "The conditional answer remains limited to the selected premise's parties, covered material, triggers, exclusions, and activity; no broader permission or duty is inferred."
+    },
+    {
+      "edition": "cddl-1-1",
+      "attribute": "preserve_copyright_notice",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-1-modification-notices",
+        "revision": 2
+      },
+      "premise_sha256": "5a1d5c3760ee0b26523e45f3cf32a6dfd19d6680366a99b11662a8d8edd307fb",
+      "activity": "prepare-covered-modifications",
+      "material": "modifications-and-existing-covered-software-notices",
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 3.3. up to heading 3.4. bytes [7076,7471), SHA-256 d2d06b290d31ac1cdd0da6b827017529be33cb0b3e5d1b880cf2736eb930b57d",
+          "modality": "required"
+        }
+      ],
+      "mapping_limit": "The conditional answer remains limited to the selected premise's parties, covered material, triggers, exclusions, and activity; no broader permission or duty is inferred."
+    },
+    {
+      "edition": "cddl-1-1",
+      "attribute": "redistribute_binary",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-1-different-executable-terms",
+        "revision": 2
+      },
+      "premise_sha256": "2a47c52c3de2bac7d9e26c4aebaaf5c1e26e7fb52422a1eb4f016edf36057356",
+      "activity": "distribute-executable-under-different-terms",
+      "material": "covered-software-in-executable-form",
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 3.5. up to heading 3.6. bytes [8358,9314), SHA-256 711b57819dcf3b882b0b5c12b3cb100bb9ed62b23e8a2a2e729653a984c12dc3",
+          "modality": "permitted"
+        }
+      ],
+      "mapping_limit": "The conditional answer remains limited to the selected premise's parties, covered material, triggers, exclusions, and activity; no broader permission or duty is inferred."
+    }
+  ],
+  "limits": [
+    "CDDL editions remain separate.",
+    "Only exact selected premises and publisher source pins are eligible.",
+    "The contributor patent grant does not substitute for the distinct Initial Developer patent grant.",
+    "The existing copyright notice premise concerns covered modifications and notices, not all copies.",
+    "The executable premise concerns executable form under different terms, not an unrestricted binary grant.",
+    "The separate mark_changes pairing is withheld because contributor identification does not necessarily identify changes."
+  ]
+}

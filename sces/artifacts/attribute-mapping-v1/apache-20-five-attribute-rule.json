@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "schema": "software-commons/license-attribute-v1",
+  "edition": "apache-2.0-january-2004",
+  "publisher_source": "apache-20-publisher-plaintext-terms@1",
+  "scope_rule": "Copy the exact selected premise scope, adding only licensing-attribute. Preserve edition, material, activity, publisher revision and provenance.",
+  "state_rule": "A grant or obligation with premise conditions maps to conditional. No missing term is projected as an explicit absence. The value carries the premise conditions and exact activity and material applicability.",
+  "premises": {
+    "provide_license_text_with_copies": "apache-20-section-4a-license-copy@1",
+    "mark_changes": "apache-20-section-4b-source-change-notices@1",
+    "preserve_copyright_notice": "apache-20-section-4c-source-notice-retention@1",
+    "carry_notice_attributions": "apache-20-section-4d-notice-attributions@2",
+    "patent_grant": "apache-20-section-3-patent-grant@1"
+  },
+  "exclusions": [
+    "No inference about a particular work adopting the license.",
+    "No general permission or obligation outside the cited premise activity.",
+    "The patent-litigation termination clause is not termination-for-breach."
+  ]
+}

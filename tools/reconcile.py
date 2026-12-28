@@ -14,6 +14,8 @@ from shutil import copyfileobj
 import sys
 import tarfile
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from time import sleep
+from urllib.error import HTTPError
 from urllib.parse import quote, unquote
 from urllib.request import Request, urlopen
 from uuid import uuid4
@@ -659,6 +661,27 @@ def prepare_archive(repo, out, archive_path, version, data_commit, source_commit
                 if (digests and digests != {observed.get(path)})
                 or (not digests and (revision != data_commit or path not in observed))}
     return prepare(repo, out, origins, manifest, initial=initial, cited_locators=locators)
+
+
+def open_pinned_get(opener, request, *, timeout):
+    """Retry only a temporary rejection before a pinned evidence GET returns a stream."""
+    if request.get_method() != "GET" or request.data is not None:
+        raise ValueError("expected a read-only evidence request")
+    for delay in (5, 15, None):
+        try:
+            return opener.open(request, timeout=timeout)
+        except HTTPError as error:
+            error.close()
+            if error.code != 503 or delay is None:
+                raise
+            # Never retry earlier than a server asks. Leave long or nonnumeric
+            # instructions for the operator rather than extending the job.
+            wait = (error.headers or {}).get("Retry-After")
+            if wait is not None:
+                if not re.fullmatch(r"[0-9]{1,2}", wait) or int(wait) > 30:
+                    raise
+                delay = max(delay, int(wait))
+        sleep(delay)
 
 
 def github_json(path):

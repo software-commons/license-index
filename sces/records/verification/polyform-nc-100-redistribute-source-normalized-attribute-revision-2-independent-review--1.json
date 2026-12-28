@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-32a30571-8b2e-4e33-9f5a-a567b79f1fc6",
+      "dependency": {
+        "id": "polyform-nc-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:33:44Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency @2 binds claim @2 to the verified publisher Markdown and its recomputed range. All five source scope values match. Distribution License, Notices, and Definitions support the conditional mapping where source code is actually covered."
+    }
+  ],
+  "challenge": {
+    "method": "Compare source copies of covered software, a binary-only offering, and source governed by separate terms. Check the form-neutral distribution language and notice obligations.",
+    "results": "The grant to distribute copies encompasses covered source copies. A binary-only offering supplies no covered source to redistribute, and separately licensed source falls outside this material scope. The notice condition applies to source copies. The separate research conclusion holds within these bounds.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-redistribute-source-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "991766218dc2d7c0c0e7d53d44c35553447621bebb1bfe49b237c6f74c6185b4",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-redistribute-source-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding concerns redistribution of existing covered source copies. Source availability, disclosure duties, work-specific adoption, and enforceability remain outside the finding."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen digest matched. The claim applies the general distribution grant to source copies within the covered material and stated conditions.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:36:09Z",
+    "execution": "01a26586-123d-7373-b4cf-1d1a3550dd87",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:33:35Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26586-123d-7373-b4cf-1d1a3550dd87-publisher-receipt.jsonl",
+      "sha256": "6a1ca519da54278dffb758a668649a94b9fb264f3412ca83add9c4288f589db2"
+    }
+  }
+}

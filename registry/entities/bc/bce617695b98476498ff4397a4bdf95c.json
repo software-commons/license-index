@@ -1,0 +1,25 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "clause_key": "original-minimal-v23-coverage",
+  "crosswalks": [],
+  "id": "bce617695b98476498ff4397a4bdf95c",
+  "identity_claim": {
+    "id": "original-minimal-v23-full-coverage-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "clause-id": "original-minimal-v23-coverage",
+    "clause-version": "0.1.0",
+    "edition": "original-minimal-v23-0.1.0",
+    "provenance": "sha256:d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+    "representation": "controlled-git-source-candidate",
+    "revision": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+  },
+  "kind": "clause",
+  "name": "original-minimal-v23-coverage",
+  "relations": [],
+  "state": "active"
+}

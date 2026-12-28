@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-32a30571-8b2e-4e33-9f5a-a567b79f1fc6",
+      "dependency": {
+        "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:33:44Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency @2 binds the exact claim to the authenticated publisher Markdown and recomputed range. All five governing scope values match. Notices specifies the recipient, covered transfer, exact line prefix, licensor supply condition, and accompanying terms or URL."
+    }
+  ],
+  "challenge": {
+    "method": "Test delivery of only part of the software, delivery with supplied Required Notice lines, and delivery when the licensor supplied no such lines.",
+    "results": "The clause reaches anyone receiving a copy of any part. Each such recipient must receive the terms or their stated URL and copies of the licensor-supplied Required Notice lines. With no such lines, the terms-or-URL obligation still applies. This confirms the separate research conclusion.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "7056958a547b522c3c4c0ef01ed461065eba7e2de58422d9f5942c1afffd3113",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The shared attribution mapping covers licensor-provided plain-text lines with the specified prefix. Work-specific adoption and enforceability remain unassessed."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen digest matched. The targeted duty is mandatory on a qualifying transfer when the licensor supplied the lines, which supports the conditional state for the attribution question.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:36:09Z",
+    "execution": "01a26586-123d-7373-b4cf-1d1a3550dd87",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:33:35Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26586-123d-7373-b4cf-1d1a3550dd87-publisher-receipt.jsonl",
+      "sha256": "6a1ca519da54278dffb758a668649a94b9fb264f3412ca83add9c4288f589db2"
+    }
+  }
+}

@@ -13,11 +13,12 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .review_authorization import GRANT_PATH
+from .qualification import ISOLATED_QUEUE
 
 
 REPOSITORY = "software-commons/license-index"
 REPOSITORY_ID = 1468281504
-BASE_REF = "main"
+BASE_REF = "trial/queue-stream-427" if ISOLATED_QUEUE else "main"
 MAX_DIFF_BYTES = 8 * 1024 * 1024
 _MAX_API_BYTES = 2 * 1024 * 1024
 _REMOTE_URL = f"https://github.com/{REPOSITORY}.git"
@@ -27,7 +28,8 @@ _API_TIMEOUT = 20
 _GIT_TIMEOUT = 90
 CONTROL_PATHS = (
     ".github", ".gitattributes", "AGENTS.md", "LICENSE", "docs/CODEX_GATE.md", "docs/GOVERNANCE_REVIEW.md",
-    "docs/PUBLICATION.md", GRANT_PATH, "legal-texts", "license-index", "license-index.cmd", "research/review",
+    "docs/PUBLICATION.md", GRANT_PATH, "legal-texts", "license-index", "license-index.cmd", "pyproject.toml",
+    "research/review",
     "research/reviews", "research/sources", "research/tools", "schemas", "sces/adoption.json",
     "sces/advisories", "sces/publication.json", "sces/releases", ":(glob,top)sces/**/.gitattributes", "tests", "tools",
 )
@@ -281,6 +283,13 @@ def _fetch_ref(directory, ref):
     return _git(directory, "rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
 
 
+def linear_head_tree(directory, head):
+    """Check the single parent and read the tree of an already captured head."""
+    headers = _commit_headers(directory, head)
+    _require_linear_head(headers)
+    return _tree(headers)
+
+
 def capture_admission_head(identity, directory: Path) -> str:
     """Authenticate the live GitHub PR head ref and its single parent for denial-only use."""
     if not isinstance(identity, AdmissionHead):
@@ -288,9 +297,7 @@ def capture_admission_head(identity, directory: Path) -> str:
     fetched = _fetch_ref(directory, f"refs/pull/{identity.number}/head")
     if fetched != identity.head.encode("ascii"):
         raise SnapshotError("GitHub admission head changed during capture")
-    headers = _commit_headers(directory, identity.head)
-    _require_linear_head(headers)
-    return _tree(headers)
+    return linear_head_tree(directory, identity.head)
 
 
 def capture_candidate_tree(snapshot, directory: Path, *, queue_ref=None, linear_head=False) -> str:

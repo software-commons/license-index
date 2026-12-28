@@ -1,0 +1,16 @@
+{
+  "kind": "dependency",
+  "id": "cddl-1-0-redistribute-binary-normalized-attribute-premise",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "cddl-1-0-redistribute-binary-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "claim",
+    "id": "cddl-1-0-different-executable-terms",
+    "revision": 2
+  },
+  "relation": "premise"
+}

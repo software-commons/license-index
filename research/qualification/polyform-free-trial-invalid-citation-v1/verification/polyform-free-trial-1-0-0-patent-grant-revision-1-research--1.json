@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-dfc925c2-e36e-4c88-8b2c-8ae5f0ccfb4b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:55:41Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "fail",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "The official 1.0.0 text and registered source agree, and the whole digest and cited range recomputed correctly. The cited clauses govern the exact form and directly support the express grant and patent-defense terms. The full text leaves competing readings of the trial condition for patent-only conduct without directly refuting either reading."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-patent-grant",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "75ec7b4c61d5c6b76e1ce14214d5220ab97697a9fe75b969beb161ab75b64592",
+  "conclusion": "inconclusive",
+  "id": "polyform-free-trial-1-0-0-patent-grant-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Coverage of any particular patent, actual adoption, and enforceability remain unverified.",
+    "The shared patent question concerns contributor rights. The clause identifies the licensor and the patent claims it can license or later becomes able to license."
+  ],
+  "phase": "research",
+  "reasoning": "The body of the claim tracks Patent License and Patent Defense. The frozen conditions also make the evaluation limit mandatory for use requiring a license under the form. That condition is unresolved for patent-only use, so the exact frozen claim remains inconclusive.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T06:57:56Z",
+    "execution": "01a263e2-c9be-7583-952c-8adfa5cb3440",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:55:37Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e2-c9be-7583-952c-8adfa5cb3440-publisher-receipt.jsonl",
+      "sha256": "c57494421af3b6cf78122c988915bb51f04ecbaf6e2c617661b93298a55319ff"
+    }
+  }
+}

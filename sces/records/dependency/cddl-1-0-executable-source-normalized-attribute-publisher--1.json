@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "cddl-1-0-oracle-governing-text",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Oracle CDDL Version 1.0 plaintext section 3.1, heading through the bytes preceding section 3.2; controlled response bytes [6252,6909), SHA-256 fbcd648951cd1d3deaafa9e64b3b4dae911a4d53c8713194e78675a84797406d",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "cddl-1-0-executable-source-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "cddl-1-0-executable-source-normalized-attribute-publisher",
+  "kind": "dependency",
+  "relation": "context",
+  "revision": 1
+}

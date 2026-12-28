@@ -1,3 +1,7 @@
 __pycache__/
 *.py[cod]
-/build/
+*.egg-info/
+build/
+dist/
+.venv/
+.ruff_cache/

@@ -1,0 +1,12 @@
+{
+  "id": "original-minimal-v23-authority-review",
+  "version": "0.1.0",
+  "kind": "risk",
+  "when": [{"attribute": "copyright_grant", "decision": "permit"}],
+  "message": "Confirm that the named offeror controls copyright in every entire listed file for this release and that the coverage list is complete. The tool has not verified title, third-party contributions, or the release inventory.",
+  "question_ids": ["copyright_grant", "provide_coverage_statement"],
+  "profile_key": "original-minimal-v23-profile",
+  "profile_version": "0.1.0",
+  "profile_entity_id": "4b1c0fc6b7b54783beff7b2e4de32707",
+  "qualification": {"kind": "claim", "id": "original-minimal-v23-authority-risk-composition", "revision": 1}
+}

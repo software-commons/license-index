@@ -1,0 +1,56 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "8cf4a6643a784802ab0e001bef50e190",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ],
+  "id": "original-minimal-v23-risk",
+  "order": 2,
+  "qualifications": {
+    "composition": {
+      "id": "original-minimal-v23-full-risk-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-minimal-v23-full-risk-warranty-disclaimer-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-minimal-v23-full-risk-liability-limit-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-minimal-v23-full-risk-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "6ea02199d20667ecade35dbb5f55c9de17b47667",
+    "frozen_id": "02-risk",
+    "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "The offeror supplies the listed software as it is and, as far as law allows, makes no promise about its quality, fitness for a purpose, or freedom from defects. As far as law allows, the offeror bears no liability for loss connected to the listed software or its use, copying, modification, or distribution.\n",
+  "text_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521",
+  "variables": [],
+  "version": "0.1.0"
+}

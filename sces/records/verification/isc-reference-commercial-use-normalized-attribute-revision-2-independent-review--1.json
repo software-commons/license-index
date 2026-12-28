@@ -1,0 +1,99 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-57709d57-35ec-487a-ab2e-bba6aeb10817",
+      "dependency": {
+        "id": "isc-reference-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://www.isc.org/licenses/",
+      "retrieved_at": "2026-12-12T01:10:53Z",
+      "sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+      "source": {
+        "id": "isc-reference-covered-software-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-commercial-use-normalized-attribute-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 binding resolves to the selected and independently reviewed isc-reference-software-grant@1. Its any-purpose grant covers commercial purposes and the normalization retains the exact edition, material, activity, and both conditions."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 context binding points to ISC's own displayed software terms. The independently decoded HTTPS response was 21,234 bytes and matched SHA-256 04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55. The software grant at [14288,14497) ties any-purpose use, with or without fee, to the notice proviso."
+    }
+  ],
+  "challenge": {
+    "method": "Tested a noncommercial-only reading, commercial internal use without a fee, and an unconditional reading based on the adjacent license-text reuse statement. Replayed the digest-pinned rule from the repository root.",
+    "results": "Any purpose includes commercial internal use, and the software grant expressly accommodates use with or without a fee. The adjacent reuse statement covers the license text. Both notices remain required in all copies under the software grant. The exact claim hash matched and all seven replay checks passed for method digest, premise digest, premise scope, attribute tag, state, applicability, and conditions.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "isc-reference-commercial-use-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "6c5d29cc146c304c04c348dcf4cdb36f1b63d44be55620d48cb2b563ece1e0a8",
+  "conclusion": "supported",
+  "id": "isc-reference-commercial-use-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The premise and publisher context share one source lineage. The context binding identifies the body by digest and this review independently verified the precise grant range.",
+    "The replay prints a hard-coded source_commit of 6eba0d33a. HEAD and byte comparisons against Git independently established f4dce599a as the input for all four claims and eight dependencies. The claims' free-text derivation says v1, while the method path and hash resolve to v2.",
+    "The policy bundle digest and CI commit pin matched. The read-only registry validator had yet to return when this exact-claim review closed. The four claims are unselected and this review covers their evidentiary support only.",
+    "The review excludes particular-work adoption, enforceability, compatibility, and rights beyond the captured grant."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Commercial purpose falls within the expressly granted category of any purpose. The fee wording reinforces that reading. Vocabulary 1.1.0 and the digest-pinned method v2 support a conditional commercial_use value for software within an actual grant on these exact terms, with both notices in all copies.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/isc-reference-commercial-use-normalized-attribute-reproduction.json",
+      "sha256": "7deaa6ff58d3b51cb04083ab2c92828980c38eeefb72993b5a04e3a7d3f632cb"
+    },
+    "reason": "The independent follow-on reviewer executed the short exact mapping replay in native command item_13; it returned zero and all seven checks true for this exact hash. The reviewer separately inspected the publisher source and challenged interpretation.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-12T01:19:28Z",
+    "execution": "01a267cd-6cf0-7250-bf7e-03a59546e321",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-12T01:10:46Z",
+    "trace": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/01a267cd-6cf0-7250-bf7e-03a59546e321-publisher-receipt.jsonl",
+      "sha256": "1a39314358a9f59f935381b49217a5d5985a000af03b0e01744ea33819063566"
+    }
+  }
+}

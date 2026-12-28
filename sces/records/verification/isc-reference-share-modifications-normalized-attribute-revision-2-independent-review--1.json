@@ -1,0 +1,97 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-57709d57-35ec-487a-ab2e-bba6aeb10817",
+      "dependency": {
+        "id": "isc-reference-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://www.isc.org/licenses/",
+      "retrieved_at": "2026-12-12T01:10:53Z",
+      "sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+      "source": {
+        "id": "isc-reference-covered-software-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-share-modifications-normalized-attribute-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 binding resolves to the selected isc-reference-software-grant@1. Its combined permission to modify and distribute the covered software supports conditional sharing of changed versions within the same scope."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 context binding resolves to the exact reacquired ISC paragraph at [14288,14497). Its and/or wording allows modification and distribution in combination, with both notices in all copies. The paragraph draws no distinction by source form."
+    }
+  ],
+  "challenge": {
+    "method": "Tested whether distribution could be limited to unchanged copies, whether notices could be dropped from shared changed copies, and whether the clause made a source-form distinction. Replayed the rule and checked both frozen bindings.",
+    "results": "The single and/or grant permits the covered software to be modified and distributed in combination. The notice proviso still applies to all copies. The clause supplies no form-specific condition or separate source-form conclusion. The exact hash matched and all seven replay checks passed.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "isc-reference-share-modifications-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "b5c15ab0ca4311449b3a2e04b4fa20c5d7b3e13feffe9cb6391d42ef3691872b",
+  "conclusion": "supported",
+  "id": "isc-reference-share-modifications-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The text supports this form-neutral sharing finding. A separate source-form attribute, disclosure duty, or finding about third-party additions would require its own support.",
+    "Particular-work adoption and enforceability are outside scope. The publisher context and premise share the same original authority."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The joint permission supports sharing a changed copy of the covered software. The vocabulary enables share_modifications when modify_software is conditional, and the rule preserves the exact grant scope and notice conditions.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/isc-reference-share-modifications-normalized-attribute-reproduction.json",
+      "sha256": "f9e746416b37ef2ab95f52f505c4abd5d0571dcc093285ea960bb533ad0fe768"
+    },
+    "reason": "The independent follow-on reviewer executed the short exact mapping replay in native command item_13; it returned zero and all seven checks true for this exact hash. The reviewer separately inspected the publisher source and challenged interpretation.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-12T01:19:28Z",
+    "execution": "01a267cd-6cf0-7250-bf7e-03a59546e321",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-12T01:10:46Z",
+    "trace": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/01a267cd-6cf0-7250-bf7e-03a59546e321-publisher-receipt.jsonl",
+      "sha256": "1a39314358a9f59f935381b49217a5d5985a000af03b0e01744ea33819063566"
+    }
+  }
+}

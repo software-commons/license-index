@@ -1,0 +1,437 @@
+{
+  "schema": "software-commons/bsd-full-profile-independent-assessment-v1",
+  "status": "partial-independent-review-unselected",
+  "frozen_research_commit": "6137bff5fc5cb104e5e6a0e0d7103f8643b5f00f",
+  "execution": "01a27784-5ac4-7b63-94e8-921659437a8d",
+  "source_fetches_this_execution": 4,
+  "source_fetches_post_freeze_retained_as_receipts": 2,
+  "source_sha256": {
+    "BSD-2-Clause": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+    "BSD-3-Clause": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a"
+  },
+  "operative_span_sha256": {
+    "BSD-2-Clause": "4f9511a56f6f3d11231cfe73d20a070eb4c801951d5c80c41fde333f7e58a117",
+    "BSD-3-Clause": "bd8c7387499743e173b66191036716cc6aff8442612b9c648208e487e2c779c8"
+  },
+  "rendered_html_sha256": {
+    "BSD-2-Clause": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+    "BSD-3-Clause": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e"
+  },
+  "normalized_text_length": {
+    "BSD-2-Clause": 1400,
+    "BSD-3-Clause": 1584
+  },
+  "matrix_sha256": "ce8184f02e699020d60c47088e5a1c5e45353a46e349ceeba7bb2b6792f36f4c",
+  "negative_search_sha256": "eb334bbd5b3d05c00accf8d91a4846e7ca9ca2f4a15b332fac1f6ea33ab46aaf",
+  "reviewed_rows": [
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "use_software",
+      "assessment": "permit",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "commercial_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "commercial_redistribution",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "competing_product_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "provide_competing_product",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "modify_software",
+      "assessment": "permit",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "share_modifications",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "redistribute_source",
+      "assessment": "conditional",
+      "review": "independently-reviewed-in-this-execution"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "redistribute_binary",
+      "assessment": "conditional",
+      "review": "independently-reviewed-in-this-execution"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "provide_coverage_statement",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "provide_license_text_with_copies",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "pass_on_original_offer_notice",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "source_disclosure",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "reciprocity_file",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "reciprocity_work",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "preserve_copyright_notice",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "give_attribution",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "carry_notice_attributions",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "mark_changes",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "copyright_grant",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "patent_grant",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "trademark_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "promotional_name_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "hosted_service_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "network_source_offer",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "ai_training",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "warranty_disclaimer",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "liability_limit",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "termination_for_breach",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "reinstatement_after_cure",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "governing_law",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "special_exception",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "use_software",
+      "assessment": "permit",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "commercial_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "commercial_redistribution",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "competing_product_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "provide_competing_product",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "modify_software",
+      "assessment": "permit",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "share_modifications",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "redistribute_source",
+      "assessment": "conditional",
+      "review": "independently-reviewed-in-this-execution"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "redistribute_binary",
+      "assessment": "conditional",
+      "review": "independently-reviewed-in-this-execution"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "provide_coverage_statement",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "provide_license_text_with_copies",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "pass_on_original_offer_notice",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "source_disclosure",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "reciprocity_file",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "reciprocity_work",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "preserve_copyright_notice",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "give_attribution",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "carry_notice_attributions",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "mark_changes",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "copyright_grant",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "patent_grant",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "trademark_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "promotional_name_use",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "hosted_service_use",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "network_source_offer",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "ai_training",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "warranty_disclaimer",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "liability_limit",
+      "assessment": "conditional",
+      "review": "substantive-check-only-post-research-review-pending"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "termination_for_breach",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "reinstatement_after_cure",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "governing_law",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "special_exception",
+      "assessment": "unresolved",
+      "review": "unknown-preserved"
+    }
+  ],
+  "negative_checks": 49,
+  "probe_result": "All recorded nonempty offsets reproduce: business, service, and cure are disclaimer substrings; BSD-3 endorse/promote occur only in the affirmative third condition. Other tested lexical probes have no hits. Search misses do not establish legal absence.",
+  "adverse_cases": [
+    "A binary distribution cannot satisfy condition 2 by retaining text only in source files.",
+    "A source distribution follows condition 1, not the binary documentation route.",
+    "BSD-2 has no third no-endorsement term; BSD-3 has one.",
+    "The numbered conditions require listed notice components, not necessarily a full license document with every copy.",
+    "General use wording does not independently resolve commercial, hosted-service, or AI-training-specific categories.",
+    "No particular software work's adoption, patent or trademark grant, equivalence, enforcement, or compatibility is established.",
+    "The warranty, liability, and notice provisions are express template terms, but a consumer profile must retain adoption and redistribution conditions; unconditional require would overstate their application.",
+    "The copyright_grant vocabulary asks for express copying, modification, and distribution rights together; the BSD opening does not expressly say copy."
+  ],
+  "qualification": "This execution formally reviews only four source/binary redistribution cells through eight earlier @2 claims. The other 13 supported matrix cells have successor research claims requiring a fresh post-research independent execution. No profile is production-qualified or selected."
+}

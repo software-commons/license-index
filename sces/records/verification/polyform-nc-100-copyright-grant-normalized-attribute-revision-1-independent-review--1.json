@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-copyright-grant-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-copyright-grant-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Acceptance, Copyright License, Distribution License, and Changes and New Works License in the verified governing range directly support the conditional mapping for copying, modifying, and distributing."
+    }
+  ],
+  "challenge": {
+    "method": "Check whether the general copyright clause alone authorizes unrestricted distribution or implies a contributor patent grant.",
+    "results": "The copyright clause expressly routes distribution and changes to their separate grants. The Patent License separately covers claims the licensor can license or becomes able to license that use would infringe. No contributor-wide patent finding follows. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-copyright-grant-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "f39ceb90520a63302a399a23a0b5347b5266e4c2f28290bb6ee5e98e3d1af366",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-copyright-grant-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding concerns the licensor's copyright grant in the exact form. Particular rights ownership, adoption, and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The form expressly grants rights for acts that would otherwise infringe the licensor's copyright for permitted purposes, subject to the separate grants that govern distribution, changes, and new works.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}

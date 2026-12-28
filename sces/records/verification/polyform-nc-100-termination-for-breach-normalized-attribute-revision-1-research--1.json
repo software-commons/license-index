@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-40f825b5-96ee-4fca-870a-03608557662f",
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:50:47Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified Violations clause allows continuation on the first written notice if full compliance and practical steps to correct past violations occur within 32 days of receipt. Otherwise all licenses granted under the form end immediately. Patent Defense states a separate patent-only trigger."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "6a86552e769d95184dfab06193754334ed7f58145f12a49c82eb9aa071745cd6",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Support depends on the frozen conditions requiring first written notice. In the statement, an uncovered act is read as a subject of that notice.",
+    "The text addresses continuation under the stated cure, without establishing reinstatement after termination. Particular-work adoption and legal effect remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "Read with its express conditions, the frozen mapping supports conditional termination for breach. The first written notice may concern either a violation of terms or an act outside the licenses. The continuation rule and its two cure requirements support the conditional state for the shared termination question.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:52:46Z",
+    "execution": "01a26415-38d0-7f80-aca8-a91292eddb14",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:50:42Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26415-38d0-7f80-aca8-a91292eddb14-publisher-receipt.jsonl",
+      "sha256": "9f0cc7a582eea47ac6034dd40eacdc39fbea938c42431e5a412f592505007034"
+    }
+  }
+}

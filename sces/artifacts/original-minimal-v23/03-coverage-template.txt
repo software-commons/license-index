@@ -1,0 +1,6 @@
+Coverage statement
+Offeror: {{OFFEROR_NAME}}
+Release: {{RELEASE_ID}}
+Covered entire files (paths begin at the release root):
+{{COVERED_ROWS}}
+Unlisted files are outside this offer.

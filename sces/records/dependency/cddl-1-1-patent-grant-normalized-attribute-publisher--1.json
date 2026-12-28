@@ -1,0 +1,20 @@
+{
+  "kind": "dependency",
+  "id": "cddl-1-1-patent-grant-normalized-attribute-publisher",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "cddl-1-1-patent-grant-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "source",
+    "id": "cddl-1-1-oracle-governing-text",
+    "revision": 1
+  },
+  "relation": "context",
+  "citation": {
+    "locator": "Exact Oracle cddl-1-1 publisher text supporting cddl-1-1-contributor-patent-grant and its recorded scope; source SHA-256 d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+    "modality": "descriptive"
+  }
+}

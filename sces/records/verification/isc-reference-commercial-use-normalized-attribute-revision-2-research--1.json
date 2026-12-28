@@ -1,0 +1,85 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-f9764f16-68ee-4d92-8f45-5420a3a008b3",
+      "dependency": {
+        "id": "isc-reference-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://www.isc.org/licenses/",
+      "retrieved_at": "2026-12-12T01:08:13Z",
+      "sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+      "source": {
+        "id": "isc-reference-covered-software-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-commercial-use-normalized-attribute-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 binding resolves to the selected and independently reviewed software-grant revision 1. Its digest matches method v2. The premise grants use for any purpose and preserves the exact edition, covered material, activity and both conditions."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The revision 2 context binding resolves to ISC's publisher reference at https://www.isc.org/licenses/. Acquisition 608428632928454681aac87c50776d45 yielded 21,234 bytes with recomputed SHA-256 04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55. Acquisition 51b00da1a9ea46ed83beb0f8b60ed190 confirmed bytes [14288,14497) and their recomputed SHA-256 3d3776f107fcfe9be9d32b85bbb5db2d88320043b3bc52ba288bf55b20ea9233. The passage applies to software and expressly says any purpose, with or without fee. The context binding and premise share the same source lineage."
+    }
+  ],
+  "claim": {
+    "id": "isc-reference-commercial-use-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "6c5d29cc146c304c04c348dcf4cdb36f1b63d44be55620d48cb2b563ece1e0a8",
+  "conclusion": "supported",
+  "id": "isc-reference-commercial-use-normalized-attribute-revision-2-research",
+  "kind": "verification",
+  "limitations": [
+    "The finding applies to software actually granted under the captured ISC and/or terms and retains both notices in all copies.",
+    "Particular-work adoption, enforceability, compatibility and the separate commercial redistribution attribute are outside this finding.",
+    "The claim's derivation label says v1. Its exact method path and verified digest identify v2, which governed this assessment."
+  ],
+  "phase": "research",
+  "reasoning": "The recomputed claim digest matches the frozen revision 2. Commercial use falls within use for any purpose. Applying the digest-bound method v2 to vocabulary 1.1.0 yields conditional with scope unchanged and both conditions preserved. The adoption manifest carries the supplied bundle digest and the CI caller pins the commit used to acquire both policy documents.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-12T01:10:23Z",
+    "execution": "01a267ca-f41c-7541-bcf9-04bcc0edc194",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-12T01:08:04Z",
+    "trace": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/01a267ca-f41c-7541-bcf9-04bcc0edc194-publisher-receipt.jsonl",
+      "sha256": "e8a928c6e39cc78500d4a942350d528514e69cc6cf25920377bf82c9727ccce5"
+    }
+  }
+}

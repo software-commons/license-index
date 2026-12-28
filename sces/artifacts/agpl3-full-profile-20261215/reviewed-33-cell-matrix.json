@@ -1,0 +1,296 @@
+{
+  "kind": "prospective-reviewed-matrix",
+  "subject": "e-1714ff59fbf8472db36867fe95786a84",
+  "selected_release": "none",
+  "cells": [
+    {
+      "attribute_id": "use_software",
+      "question": "Should recipients be allowed to run and use the software?",
+      "status": "supported",
+      "state": "permit",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-3-0-run-unmodified-program-use-software-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "commercial_use",
+      "question": "Should recipients be allowed to use the software for commercial purposes?",
+      "status": "unresolved",
+      "candidate_claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-commercial-use-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "question": "Should commercial permission depend on a recipient's revenue?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "commercial_redistribution",
+      "question": "Should recipients be allowed to redistribute the software in a commercial product?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "competing_product_use",
+      "question": "Should recipients be allowed to use the software in a product that competes with yours?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "provide_competing_product",
+      "question": "Should recipients be allowed to offer a product that competes with the covered software?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "modify_software",
+      "question": "Should recipients be allowed to change the software?",
+      "status": "supported",
+      "state": "permit",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-modify-software-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "share_modifications",
+      "question": "Should recipients be allowed to share their changed versions?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-3-0-modified-source-conveyance-share-modifications-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "redistribute_source",
+      "question": "Should recipients be allowed to share source code?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-3-0-verbatim-source-conveyance-redistribute-source-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "redistribute_binary",
+      "question": "Should recipients be allowed to share compiled software?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-redistribute-binary-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "question": "When offering software under this draft, should the offeror give recipients a readable statement naming the offeror and precisely identifying the covered portions?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "provide_license_text_with_copies",
+      "question": "When people share a copy, should they provide the complete license text with it?",
+      "status": "supported",
+      "state": "require",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-provide-license-text-with-copies-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "pass_on_original_offer_notice",
+      "question": "When people share a copy, should they pass on the original notice identifying the licensor, the copyright holder if different, and which software or portions the license covers?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "question": "When recipients share compiled software, should they have to make source code available?",
+      "status": "supported",
+      "state": "require",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-3-0-physical-object-code-source-option-source-disclosure-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "question": "When changed files are shared, should those files remain under the same license?",
+      "status": "unresolved",
+      "candidate_claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-reciprocity-file-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "question": "When a combined program is shared, should the whole combined program use the same license?",
+      "status": "supported",
+      "state": "require",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-3-0-modified-source-whole-work-license-reciprocity-work-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "preserve_copyright_notice",
+      "question": "Should people keep existing copyright notices when they share the software?",
+      "status": "supported",
+      "state": "require",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-preserve-copyright-notice-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "give_attribution",
+      "question": "Should people credit the original authors when they share the software?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "carry_notice_attributions",
+      "question": "Should distributors pass on applicable attribution notices supplied with the software?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-carry-notice-attributions-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "mark_changes",
+      "question": "Should people identify the changes they made when sharing a modified version?",
+      "status": "supported",
+      "state": "require",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-mark-changes-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "copyright_grant",
+      "question": "Should the license expressly grant rights to copy, modify, and distribute the software?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "patent_grant",
+      "question": "Should contributors expressly grant patent rights needed to use their contributions?",
+      "status": "supported",
+      "state": "permit",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-patent-grant-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "trademark_use",
+      "question": "Should the license expressly allow use of names or trademarks to promote a derived product?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "promotional_name_use",
+      "question": "Should recipients be allowed to use authors' or copyright holders' names to promote the software?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "hosted_service_use",
+      "question": "Should recipients be allowed to run the software as a service for others?",
+      "status": "unresolved",
+      "candidate_claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-hosted-service-use-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "question": "Should operators offer source code to people who use a hosted version over a network?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-network-source-offer-normalized-attribute",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "ai_training",
+      "question": "Should recipients be allowed to use the software or its contents to train AI models?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "warranty_disclaimer",
+      "question": "Should the draft expressly say the software comes without warranties?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-warranty-disclaimer-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "liability_limit",
+      "question": "Should the draft expressly limit the licensor's liability for losses?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-liability-limit-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "question": "Should license rights end when a recipient breaks the terms?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-termination-for-breach-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "question": "Should rights return after the recipient fixes a violation?",
+      "status": "supported",
+      "state": "conditional",
+      "claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-reinstatement-after-cure-attribute-mapping",
+        "revision": 1
+      }
+    },
+    {
+      "attribute_id": "governing_law",
+      "question": "Should the draft name a jurisdiction whose law governs disputes?",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "special_exception",
+      "question": "Should the draft add a specific exception to one of its restrictions?",
+      "status": "unresolved",
+      "candidate_claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-profile-special-exception-attribute-mapping",
+        "revision": 1
+      }
+    }
+  ],
+  "supported_count": 17,
+  "unresolved_count": 16
+}

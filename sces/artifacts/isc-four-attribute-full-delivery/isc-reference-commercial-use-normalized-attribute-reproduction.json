@@ -1,0 +1,22 @@
+{
+  "claim": "isc-reference-commercial-use-normalized-attribute@2",
+  "claim_sha256": "6c5d29cc146c304c04c348dcf4cdb36f1b63d44be55620d48cb2b563ece1e0a8",
+  "execution": "01a267cd-6cf0-7250-bf7e-03a59546e321",
+  "item_id": "item_13",
+  "native_output_sha256": "614becd388d231ff615e4778496aacd0647e15dc19584b03871e733db68c6a22",
+  "result": {
+    "checks": {
+      "applicability": true,
+      "attribute_tag": true,
+      "conditions": true,
+      "method_digest": true,
+      "premise_digest": true,
+      "premise_scope": true,
+      "state": true
+    },
+    "claim": "isc-reference-commercial-use-normalized-attribute@2",
+    "reproduced": true,
+    "sha256": "6c5d29cc146c304c04c348dcf4cdb36f1b63d44be55620d48cb2b563ece1e0a8"
+  },
+  "source_commit": "f4dce599a"
+}

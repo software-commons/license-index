@@ -1,0 +1,46 @@
+{
+  "category": "derived",
+  "conditions": [
+    "The software is Covered Software governed by CDDL version 1.0.",
+    "You distribute or otherwise make that Covered Software available in Executable form.",
+    "Make its Source Code form available and distribute that form only under CDDL 1.0. Include a copy of the license with every source copy you distribute or otherwise make available. Inform Executable recipients how they can obtain that Source Code reasonably on or through a medium customarily used for software exchange."
+  ],
+  "corroboration_required": false,
+  "derivation": "Version 1 of the normalization method binds the exact selected premise, registered source edition, cited bytes, and shared vocabulary question to the conditional state.",
+  "id": "cddl-1-0-executable-source-normalized-attribute",
+  "kind": "claim",
+  "limitations": [
+    "Covered Software, Executable, and Source Code use the section 1 definitions. Source Code includes associated documentation included in or with the code.",
+    "The source duty reaches Covered Software within a Larger Work. Code outside that defined coverage, mere use, and other CDDL editions fall outside this finding.",
+    "The facts must establish coverage and whether an access method is reasonable and uses a customary medium. Section 3.5 separately addresses the terms for Executables."
+  ],
+  "method": {
+    "path": "sces/artifacts/attribute-mapping-v1/cddl10-executable-source-rule.json",
+    "sha256": "52b81c1332ecff88ab7c853580516a3daaf9854312a4293d3a1b67134b8dba0e"
+  },
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "source-disclosure",
+  "revalidation": {
+    "due": "2027-05-25T00:00:00Z",
+    "triggers": [
+      "The selected premise, its status or binding, or the registered source changes.",
+      "The shared vocabulary, rule, consumer semantics, or material counterevidence changes."
+    ]
+  },
+  "revision": 1,
+  "risks": [
+    "normative-semantics"
+  ],
+  "scope": {
+    "activity": "distribute-or-make-executable-available",
+    "authority": "oracle-open-source",
+    "edition": "cddl-1-0",
+    "licensing-attribute": "source_disclosure",
+    "material": "covered-software-in-executable-form",
+    "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+  },
+  "statement": "For CDDL 1.0, source_disclosure is conditional on distributing or otherwise making Covered Software available in Executable form. Section 3.1 requires making its Source Code form available under CDDL 1.0 and specifies the source license, license-copy and recipient-access duties.",
+  "subject": "e-ce4194c058924a3cb40deb3481e9ab3d",
+  "value": "{\"applicability\":{\"activity\":\"distribute-or-make-executable-available\",\"material\":\"covered-software-in-executable-form\"},\"conditions\":[\"The software is Covered Software governed by CDDL version 1.0.\",\"You distribute or otherwise make that Covered Software available in Executable form.\",\"Make its Source Code form available and distribute that form only under CDDL 1.0. Include a copy of the license with every source copy you distribute or otherwise make available. Inform Executable recipients how they can obtain that Source Code reasonably on or through a medium customarily used for software exchange.\"],\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}"
+}

@@ -1,0 +1,233 @@
+{
+  "phase": "research",
+  "claims": [
+    {
+      "id": "cddl-1-0-liability-limit-normalized-attribute",
+      "claim_sha256": "538d56ba8e8d405a6593b838ea3fac11501406dcdd134daa18a435d09afc41ce",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "cddl-1-0-liability-limit-normalized-attribute-premise",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The frozen publication selection includes cddl-1-0-specified-damages-limit revision 2. Its recomputed SHA-256 is 38625885717ac6d8b8149d39c8cad47584b413757b4d23d3a360b0cf55c4d957. Section 7 limits liability to any person for indirect, special, incidental or consequential damages under tort including negligence, contract or otherwise, even after notice of the possibility of damages. The listed parties are You, the Initial Developer, any other Contributor, any distributor of Covered Software and suppliers of any of those parties. Examples include lost profits, loss of goodwill, work stoppage, computer failure or malfunction, and all other commercial damages or losses. The limitation does not apply to death or personal injury resulting from the party's negligence to the extent applicable law prohibits limiting that liability. Some jurisdictions may disallow exclusions or limits on incidental or consequential damages. Section 10's allocation of responsibility among the Initial Developer and Contributors does not contradict this bounded reading."
+        },
+        {
+          "id": "cddl-1-0-liability-limit-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "Direct HTTPS acquisition dcf5b88387cf4612a8771a64ec090cad from https://oss.oracle.com/licenses/CDDL returned HTTP 200 at 2026-12-11T07:15:47Z. The complete response identifies version 1.0 and names Sun Microsystems, Inc. as initial steward. Recomputed SHA-256 for all 17,310 UTF-8 bytes matches the fixed manifest and Oracle source revision 1 at 80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e. Section 7 at bytes [13769,14762) hashes to c4ecfc9edc715edc258c508ac769576a407cc47b102e4a8afa795c378123a98f. The source provides edition-specific context for the selected premise. The newly acquired 1.1 response confirms that the express lost-profits example is specific to 1.0 in these responses."
+        }
+      ],
+      "reasoning": "The method and vocabulary digests match their pins. Replaying the version 1 rule against the exact premise reproduced liability_limit=conditional for assess-liability-for-specified-damages and covered-software. The shared question asks about expressly limiting the licensor's liability for losses. Section 7 supports a scoped positive answer because it identifies protected parties and damage categories and expressly preserves applicable-law exceptions. Oracle supplies the textual context for the same premise and has the same evidentiary lineage.",
+      "limitations": [
+        "Section 7 describes a specified-damages exclusion, with no quantified cap or determination of liability under particular facts. Enforceability and work-specific license applicability remain unresolved.",
+        "All six conclusions are research findings at frozen commit 8a0dce37e8f0e313faff498ed40295e051c0e42f. The pinned SCES-1.0 protocol and standard were read, and the adoption digest and CI commit matched the policy pins. A separate independent review and release qualification are outstanding."
+      ]
+    },
+    {
+      "id": "cddl-1-0-termination-for-breach-normalized-attribute",
+      "claim_sha256": "6a956036d39fe782b3e0abf1aaf0578af15b5b9960ec2475051e9f7de1b828a2",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "cddl-1-0-termination-for-breach-normalized-attribute-premise",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The selected cddl-1-0-noncompliance-termination revision 2 hashes to e7d7ca74f9f6b2169c44ea9e4f86512f6f9a7465043dac6234099f58558d2ed6. Under section 6.1, the license and rights it grants terminate automatically if You fail to comply and fail to cure within 30 days of becoming aware of the breach. Provisions that by their nature must continue survive. A breach alone or a breach cured within that period fails the specified trigger. Section 6.2 separately addresses patent assertions and notice. Section 6.3 preserves qualifying end-user licenses validly granted before termination by You or any distributor, excluding licenses a distributor granted to You."
+        },
+        {
+          "id": "cddl-1-0-termination-for-breach-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "Oracle source revision 1 is bound to the complete CDDL 1.0 acquisition dcf5b88387cf4612a8771a64ec090cad. The recomputed body SHA-256 matches the manifest at 80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e. Section 6.1 at bytes [12134,12455) hashes to 9cf557ec24d8b1570bd78304a9eabd5c8ddd9ca2a093ef4241be1dcc22ba8851. The surrounding sections confirm that patent notice and qualifying end-user survival are separate rules. The independently inspected 1.1 text places end-user survival in section 6.4."
+        }
+      ],
+      "reasoning": "The shared rule replay reproduced termination_for_breach=conditional for fail-to-cure-known-noncompliance and license-and-granted-rights. Awareness starts the 30-day clock and cure within that period avoids the section 6.1 trigger, so the shared question about ending rights for breach warrants the bounded conditional state. The Oracle dependency anchors this interpretation to 1.0.",
+      "limitations": [
+        "Actual awareness, breach, cure, governing terms and enforceability are fact- and law-dependent. The finding addresses the textual condition in section 6.1.",
+        "Research finding only. Independent review and qualification remain outstanding."
+      ]
+    },
+    {
+      "id": "cddl-1-0-warranty-disclaimer-normalized-attribute",
+      "claim_sha256": "a60b46d0722b7417167b68933ae01853cd701520a76c863d331d7ced9152414d",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "cddl-1-0-warranty-disclaimer-normalized-attribute-premise",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The selected cddl-1-0-as-is-warranty revision 2 hashes to 4e2d58aa60dea240536d220ec583e64ff357a8b670d09b40e307c2c28ec17102. Section 5 provides Covered Software as is without express or implied warranty, including freedom from defects, merchantability, fitness for a particular purpose and noninfringement. You bear quality and performance risk and, if Covered Software proves defective, necessary servicing, repair or correction costs in place of the Initial Developer or any other Contributor. The disclaimer is essential to the license and use hereunder is authorized only under it. Section 3.4 allows You to offer warranty, support, indemnity or liability undertakings, optionally for a fee, solely on Your own behalf with clear disclosure and indemnification of the Initial Developer and every Contributor for resulting liability. This can coexist with the section 5 baseline."
+        },
+        {
+          "id": "cddl-1-0-warranty-disclaimer-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "Oracle source revision 1 matches the full 1.0 acquisition dcf5b88387cf4612a8771a64ec090cad and the manifest SHA-256 80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e. Section 5 at bytes [11353,12111) hashes to b04e338a8a044b61a59fd5d783dd4086b15cf368418d99f4b452111d8c957dd9. Sections 3.4 and 3.5 distinguish separate undertakings and permissible different executable terms from the license baseline. Section 9 preserves applicable-law uncertainty. The section 5 finding is independently grounded in the 1.0 response."
+        }
+      ],
+      "reasoning": "The shared rule replay reproduced warranty_disclaimer=conditional for use-covered-software-under-the-license and covered-software. The text expressly makes the disclaimer a condition of licensed use. The shared question can receive conditional as a scoped answer about Covered Software under this edition, with separate undertakings assessed on their own terms. A question limited to whether the disclaimer appears in the text would have a straightforward affirmative answer.",
+      "limitations": [
+        "The scope condition is use governed by section 5. The disclaimer is an essential license term. The normalized state alone cannot establish which warranty obligations are enforceable or which terms govern a particular work or transaction.",
+        "Research finding only. Independent review and qualification remain outstanding."
+      ]
+    },
+    {
+      "id": "cddl-1-1-liability-limit-normalized-attribute",
+      "claim_sha256": "c1a9be66a5b4f7f5838fd5f4102a09744e88b770ccd0c5485ffda2047487683e",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "cddl-1-1-liability-limit-normalized-attribute-premise",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The selected cddl-1-1-specified-damages-limit revision 2 hashes to 9ce630558366a59e29bc9e8d2631069b00312f4c90bb09447f47d9fb816133fc. Section 7 addresses liability to any person of You, the Initial Developer, any other Contributor, any distributor of Covered Software and any supplier of those parties. It covers indirect, special, incidental or consequential damages in tort including negligence, contract or otherwise, even after notice of the possibility of damages. The nonexhaustive list includes loss of goodwill, work stoppage, computer failure or malfunction, and all other commercial damages or losses. The limitation does not apply to death or personal injury resulting from the party's negligence to the extent law prohibits limiting that liability. Incidental or consequential damages limits may be unavailable under applicable law. Section 10 does not contradict this specified-damages reading."
+        },
+        {
+          "id": "cddl-1-1-liability-limit-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "Direct HTTPS acquisition 0355f01740034847bbb6b03edaf08cac from https://oss.oracle.com/licenses/CDDL-1.1 returned HTTP 200 at 2026-12-11T07:15:47Z. The response identifies version 1.1 and names Oracle as initial steward. Recomputed SHA-256 for all 18,435 UTF-8 bytes matches the fixed manifest and Oracle source revision 1 at d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59. Section 7 at bytes [14250,15270) hashes to aefa85e99a23a6ef99aeb78f614f11351410bf98062aaac293ed17cf0c17490d. The complete section omits the 1.0 express lost-profits example. Its nonexhaustive wording leaves the treatment of a particular lost-profits claim unresolved."
+        }
+      ],
+      "reasoning": "The shared rule replay reproduced liability_limit=conditional for assess-liability-for-specified-damages and covered-software. The express exclusion, enumerated parties and damages, negligence exception and jurisdictional caveat support the shared question's bounded positive state. The matching 1.0 state does not carry its list of examples into 1.1. Oracle provides context from the same source underlying the exact premise.",
+      "limitations": [
+        "The California notice in the 1.1 response does not establish a particular work's governing terms. Section 9 refers to the notice in the Original Software and preserves applicable-law qualifications. Enforceability under case-specific facts remains unresolved.",
+        "Research finding only. Independent review and qualification remain outstanding."
+      ]
+    },
+    {
+      "id": "cddl-1-1-termination-for-breach-normalized-attribute",
+      "claim_sha256": "49b8f32e75a94a8baab3fd73bae48bc709a5b0a2085966516b193322406108a5",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "cddl-1-1-termination-for-breach-normalized-attribute-premise",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The selected cddl-1-1-noncompliance-termination revision 2 hashes to 47a4a10d7fa5538f509000c487a9e17bf0f648029896a5cf4fdd04694381baf6. Section 6.1 automatically terminates this license and its granted rights if You fail to comply and do not cure within 30 days after becoming aware of the breach. Provisions that by their nature must remain in effect survive. Section 6.2 addresses the separate patent-assertion notice rule. Section 6.3 addresses prelitigation patent resolution value. Section 6.4 preserves qualifying end-user licenses validly granted before termination by You or any distributor, excluding licenses a distributor granted to You. These provisions leave the section 6.1 trigger intact."
+        },
+        {
+          "id": "cddl-1-1-termination-for-breach-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "Oracle source revision 1 matches the complete 1.1 acquisition 0355f01740034847bbb6b03edaf08cac and the manifest SHA-256 d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59. Section 6.1 at bytes [12068,12397) hashes to cb0f173803bb52af99fbbdf4a46987d122f78a41dd241ef3c8d570d35bddefba. The directly inspected section confirms the same awareness-and-cure wording as 1.0, and its surrounding provisions independently establish the distinct 1.1 numbering and scope."
+        }
+      ],
+      "reasoning": "The shared rule replay reproduced termination_for_breach=conditional for fail-to-cure-known-noncompliance and license-and-granted-rights. Timely cure prevents the section 6.1 trigger, and the period is measured from awareness of the breach. That express condition answers the shared question at the recorded scope. The Oracle dependency fixes the edition-specific textual context.",
+      "limitations": [
+        "The finding does not establish actual breach, awareness, cure, termination, governing edition or enforceability in a particular case.",
+        "Research finding only. Independent review and qualification remain outstanding."
+      ]
+    },
+    {
+      "id": "cddl-1-1-warranty-disclaimer-normalized-attribute",
+      "claim_sha256": "5c0513aa0f8bba07e005ddcfb60853e016a3b234107a39b57396f7318004fc34",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "cddl-1-1-warranty-disclaimer-normalized-attribute-premise",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The selected cddl-1-1-as-is-warranty revision 2 hashes to 919f5b8087a8016d9cf68742a40ebe8305e3f0892fab9c521149635e4c3fc347. Section 5 provides Covered Software as is, disclaiming express and implied warranties including freedom from defects, merchantability, fitness for a particular purpose and noninfringement. You bear quality and performance risk and, if the software proves defective, necessary servicing, repair or correction costs in place of the Initial Developer or any other Contributor. The disclaimer is essential and use under the license is authorized only under it. Section 3.4 permits You to offer warranty, support, indemnity or liability terms, optionally for a fee, solely on Your own behalf, with clear disclosure and indemnification of the Initial Developer and every Contributor for resulting liability. Those undertakings are compatible with the baseline disclaimer."
+        },
+        {
+          "id": "cddl-1-1-warranty-disclaimer-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "Oracle source revision 1 matches the full 1.1 acquisition 0355f01740034847bbb6b03edaf08cac and the manifest SHA-256 d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59. Section 5 at bytes [11270,12051) hashes to 85253340eeae48ef3f33c7bdf200a44d3e1ab6282beaba3b2967612128c8390e. The separately inspected 1.1 text supports the same section 5 reading as 1.0. Sections 3.4 and 3.5 qualify the practical reach of that baseline through separate undertakings and executable terms, and section 9 leaves enforceability and governing-law questions open."
+        }
+      ],
+      "reasoning": "The shared rule replay reproduced warranty_disclaimer=conditional for use-covered-software-under-the-license and covered-software. The express disclaimer applies to Covered Software provided under this license and is essential to authorized use. Conditional is justified for the documented scope of the shared question. The source establishes the presence of the disclaimer, while optional undertakings and applicable law constrain conclusions about a recipient's actual warranty rights.",
+      "limitations": [
+        "The result concerns the license baseline. Particular undertakings, executable terms, work-specific notices and applicable law require separate evidence.",
+        "Research finding only. Independent review and qualification remain outstanding."
+      ]
+    }
+  ]
+}

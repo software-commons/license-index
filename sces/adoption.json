@@ -1,6 +1,6 @@
 {
   "policy": "SCES-1.0",
-  "policy_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+  "policy_sha256": "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d",
   "repository": "software-commons/license-index",
   "mode": "index",
   "predicates": {
@@ -11,8 +11,13 @@
     "text-redistribution": {"scope_dimensions": ["edition", "representation", "provenance"], "categories": ["normative", "derived"], "targeted_review": true},
     "permission": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "condition": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "warranty-disclaimer": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "liability-limitation": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "restriction": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "attribute-mapping": {"scope_dimensions": ["edition", "material", "activity", "licensing-attribute"], "categories": ["derived"], "targeted_review": true},
     "explicit-absence": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "textual-omission": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative"], "targeted_review": true},
+    "partial-coverage": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative"], "targeted_review": true},
     "patent-grant": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "attribution": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "notice-obligation": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
@@ -23,6 +28,14 @@
     "identifier-deprecation": {"scope_dimensions": ["authority", "upstream-release"], "categories": ["documented", "historical"], "targeted_review": false},
     "official-classification": {"scope_dimensions": ["classifying-authority", "edition", "revision"], "categories": ["documented", "historical"], "targeted_review": false},
     "historical-relationship": {"scope_dimensions": ["authority", "revision"], "categories": ["documented", "historical", "derived"], "targeted_review": true},
-    "cross-index-relationship": {"scope_dimensions": ["owning-revision", "target-revision"], "categories": ["documented", "derived"], "targeted_review": true}
+    "cross-index-relationship": {"scope_dimensions": ["owning-revision", "target-revision"], "categories": ["documented", "derived"], "targeted_review": true},
+    "clause-identity": {"scope_dimensions": ["authority", "revision"], "categories": ["documented"], "targeted_review": true},
+    "composition-profile-identity": {"scope_dimensions": ["authority", "revision"], "categories": ["documented"], "targeted_review": true},
+    "clause-meaning": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "clause-reuse": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "rights-holder", "reuse-action"], "categories": ["normative", "derived"], "targeted_review": true},
+    "project-risk-acceptance": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "rights-holder", "reuse-action", "decision-revision"], "categories": ["documented"], "targeted_review": true},
+    "clause-composition": {"scope_dimensions": ["clause-id", "clause-version", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true},
+    "rule-composition": {"scope_dimensions": ["profile-key", "profile-version", "rule-id", "rule-version", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true},
+    "license-equivalence": {"scope_dimensions": ["edition", "representation", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true}
   }
 }

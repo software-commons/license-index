@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-dfc925c2-e36e-4c88-8b2c-8ae5f0ccfb4b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-termination-for-breach-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:55:41Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-termination-for-breach-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official 1.0.0 plaintext matches the registered source and recomputed whole and range digests. The binding contains both triggers and the definition of licenses. Acceptance was checked in the full source outside the range. The separate patent-defense clause supplies a distinct trigger and consequence."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-termination-for-breach",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "8faaffdc4920c67ee07870381250f2f7045985feb954863f6803c73f6a8410c0",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-termination-for-breach-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The shared breach question omits the separate uncovered-act trigger and the immediate timing.",
+    "Any interaction with statutory rights, actual adoption, or enforceability in a concrete dispute remains unverified."
+  ],
+  "phase": "research",
+  "reasoning": "The claim reports the form’s immediate termination consequence and limits it to licenses granted under the form.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T06:57:56Z",
+    "execution": "01a263e2-c9be-7583-952c-8adfa5cb3440",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:55:37Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e2-c9be-7583-952c-8adfa5cb3440-publisher-receipt.jsonl",
+      "sha256": "c57494421af3b6cf78122c988915bb51f04ecbaf6e2c617661b93298a55319ff"
+    }
+  }
+}

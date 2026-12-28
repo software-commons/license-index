@@ -1,0 +1,28 @@
+{
+  "id": "original-private-v2-internal-authority",
+  "kind": "require_attestation",
+  "message": "Confirm complete copyright authority over every entire listed file, a complete file list, and delivery of the complete offer with a readable coverage statement and a written record unambiguously identifying both organizations, this release and any evaluation workflow by the entered identifiers. No third-party rights, patents or trademarks are supplied. Warranty and liability exclusions continue after permissions end to the extent allowed by law.",
+  "profile_entity_id": "b638fa5067e143dda7864e337cb4d220",
+  "profile_key": "original-private-v2-internal-package-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-private-v2-internal-authority-composition-requirement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "modify_software",
+    "provide_coverage_statement"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

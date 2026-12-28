@@ -1,0 +1,65 @@
+{
+  "acquisitions": [],
+  "assessments": [
+    {
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "dependency": {
+        "id": "bsd-2-clause-osi-binary-redistribution-attribute-mapping-20261215-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The same-edition, same-form conditional term @2 is the exact premise; the serialized attribute value retains activity, material, and all conditions. Independent reconstruction matches conditional."
+    }
+  ],
+  "challenge": {
+    "method": "Independently reopened official OSI posts 373 and 657 after the frozen research commit, rehashed complete responses and all seven operative/form/endorsement spans, checked historical edition identity, tested swapped editions and source/binary routes, and reviewed all 66 matrix rows and 47 negative probes.",
+    "results": "No contrary clause or edition mismatch appeared. BSD-2 lacks the endorsement condition; BSD-3 includes it. The numbered notice routes and conditional scope survive reconstruction. Whole-response historical/current equality and work-specific adoption remain unestablished.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "bsd-2-clause-osi-binary-redistribution-attribute-mapping-20261215",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "3902c1387f44e33b9ba32d84e300a710f0722fa716cc0694842a1f8f0e99f2fc",
+  "conclusion": "supported",
+  "id": "bsd-2-clause-osi-binary-redistribution-attribute-mapping-20261215-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The OSI publication is a documentary template; no particular work's adoption or compliance is established.",
+    "The historical and current complete API responses differ; the identity bridge is bounded to the exactly rehashed operative passage.",
+    "Patent, trademark, compatibility, enforceability, and license-text redistribution rights remain outside this claim.",
+    "The complete 66-attribute research matrix is not a production-qualified profile."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The exact 2-Clause binary redistribution term maps to the matching attribute as conditional. The mapping copies the actual numbered route and every applicable condition; it makes no complete-compliance claim.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-15T02:45:54Z",
+    "execution": "01a27784-5ac4-7b63-94e8-921659437a8d",
+    "harness": "codex-desktop 0.178.0-alpha.5",
+    "model": "GPT-6",
+    "started": "2026-12-15T02:24:52Z",
+    "trace": {
+      "path": "sces/artifacts/bsd-common-full-profile-independent-review-20261215/01a27784-5ac4-7b63-94e8-921659437a8d-source-receipts.jsonl",
+      "sha256": "7299355da3a60c23deb38afec5453400dab5291c8af8d83b91136f7da6ff5a8c"
+    }
+  },
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/bsd-common-full-profile-independent-review-20261215/assessment.json",
+      "sha256": "ab4866fdf96e796e728f017a6a7b0ef34c5715c87aa67df8515bcf04a0e5bf87"
+    },
+    "reason": "Reconstructed the exact conditional binding against the same-edition, same-form premise and checked its source, activity, material, and condition fields.",
+    "result": "reproduced"
+  }
+}

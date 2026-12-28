@@ -11,7 +11,13 @@ For the version 3 dimension digest, map each exact SPDX identifier to its comple
 3. Inspect the staged plan, including changes to bytes, deprecation or removal, restored entries, source locations, and impacted evidence or entity references. Reopen controlling sources for affected claims and schedule SCES revalidation. Merge only the reviewed candidate deltas through the ordinary pull-request workflow.
 4. Add the exact source manifest for the new population and its immutable coverage snapshot. Use the manifest path prepared by reconciliation. When the same release and data commit already have different retained manifest bytes, reconciliation adds a path based on the new manifest's SHA-256. Keep earlier snapshots, their exact source manifests, and record histories. An unchanged SPDX entry retains its original artifact pin and opaque ID. Separate qualified review controls handle movement from discovered to canonical entities.
 
-Run `python -B -m tools.index validate --spdx-archive PATH --policy PINNED_SCES_CHECKOUT --base FULL_TRUSTED_BASE`, `python -B -m tools.schema_check --policy PINNED_SCES_CHECKOUT --base FULL_TRUSTED_BASE`, and `python -B -m unittest discover -s tests -v`. Supply the retained archive for the current committed SPDX data pin and the target branch commit used to prepare the change. Schema validation and the pinned policy check use the organizational Python requirements. Normal CLI operations and the development bundle use the Python standard library.
+When the validation range includes the retained 0.2.71 snapshot, place
+the original SCES checkout in `policy-sces-v1.0` beside the current
+policy directory. Pass the current policy directory to `--policy`. See
+[Replaying the retained cutoff](CODEX_GATE.md#replaying-the-retained-cutoff)
+for both commit pins and the exact historical boundary.
+
+Follow the [pinned development setup](../README.md#development). Run `python -I -B tools/run_isolated.py index validate --spdx-archive PATH --policy PINNED_SCES_CHECKOUT --base FULL_TRUSTED_BASE --schema` and `python -I -B tools/run_isolated.py tests`. Supply the retained archive for the current committed SPDX data pin and the target branch commit used to prepare the change. Schema validation and the pinned policy check use the organizational Python requirements. The adapter and development archive require Commons Engine. The portable License Tools archive includes its interpreter and adapter code.
 
 Registry CI runs those scientific and schema gates on the same qualified result where possible; see [measured validation performance and equivalence](VALIDATION_PERFORMANCE.md) for the exact workflow, reproduction checks and remaining timing limit.
 

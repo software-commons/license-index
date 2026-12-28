@@ -1,0 +1,62 @@
+{
+  "applicability": {
+    "activity": "private-evaluation",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "f6a31db6f9d14604a0d64bda0144d57e",
+  "excludes": [],
+  "expresses": [],
+  "id": "original-private-v2-evaluation-coverage",
+  "order": 3,
+  "qualifications": {
+    "composition": {
+      "id": "original-private-v2-evaluation-coverage-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-private-v2-evaluation-coverage-statement-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-private-v2-evaluation-coverage-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "133e22a9cc1fd2f88486331e02b28143bda4a0b8",
+    "frozen_id": "original-private-v2-evaluation-coverage",
+    "path": "original-private-v2-evaluation-coverage.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "supporting": true,
+  "text": "Offeror identifier: {{OFFEROR_NAME}}\nRelease identifier: {{RELEASE_ID}}\nThis offer covers only the following whole files in that release. Each path starts at the release root.\n{{COVERED_ROWS}}",
+  "text_sha256": "6351cd9b77c214f0d328c9d19d0408b3301199c6358ebf63a5ad37228ab260fe",
+  "variable_contracts": {
+    "COVERED_ROWS": {
+      "kind": "root-path-list",
+      "max_path_length": 1024,
+      "max_rows": 10000
+    },
+    "OFFEROR_NAME": {
+      "kind": "identifier-token",
+      "max_length": 80
+    },
+    "RELEASE_ID": {
+      "kind": "identifier-token",
+      "max_length": 80
+    }
+  },
+  "variables": [
+    "OFFEROR_NAME",
+    "RELEASE_ID",
+    "COVERED_ROWS"
+  ],
+  "version": "0.1.0"
+}

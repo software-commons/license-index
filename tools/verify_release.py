@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -11,16 +11,18 @@ import re
 import sys
 from zipfile import BadZipFile, ZIP_STORED, ZipFile
 
-from .qualification import DATASET, POLICY_COMMIT, POLICY_DIGEST, REPOSITORY, SCHEMA_VERSION
+from .qualification import (
+    DATASET, POLICY_COMMIT, POLICY_DIGEST, REPOSITORY, SCHEMA_VERSION, _pinned_claim_paths, _read_pinned_claims,
+)
 from .records import DATA_COMMIT, HEX_256, DataError, decode, encode, require
-from .release_download import _valid_tag, fetch_public_archive
+from .release_download import _valid_tag, current_publication_commit, fetch_public_archive
 from .review_snapshot import GitHub
 from .stage_release import (
-    CHECKSUMS, CONTRACTS_ASSET, CONTRACTS_SHA256, RELEASE_ASSETS, REPORT_FIELDS, REQUEST_STATUS,
+    CHECKSUMS, CONTRACTS_ASSET, CONTRACTS_SHA256, FIXED_ASSETS, REPORT_FIELDS, REQUEST_STATUS,
     checksum_listing, valid_archive_name, valid_archive_size,
 )
 
-REQUEST_FIELDS = {*REPORT_FIELDS, "archive", "assets", "status", "history_base_commit",
+REQUEST_FIELDS = {*REPORT_FIELDS, "evidence_deadline", "archive", "assets", "status", "history_base_commit",
                   "publication_candidate_commit", "policy_commit"}
 AUTHORIZATION_FIELDS = {"version", "decision", "repository", "principal", "approved_at", "request_sha256",
                         "publication_commit", "tag", "notes", "data_license", "scope"}
@@ -54,13 +56,15 @@ def load_request(raw, expected_digest):
                     ("publication_candidate_commit", "source_commit", "history_base_commit"))
             and request["history_base_commit"] != request["publication_candidate_commit"],
             "invalid staging request identity or policy pin")
+    parse_utc_timestamp(request["evidence_deadline"], "evidence deadline")
     archive = descriptor(request["archive"], "name")
     require(valid_archive_name(archive["name"]), "staged archive must have a GitHub-safe ZIP filename")
     require(valid_archive_size(archive["bytes"]), "staged archive exceeds the GitHub attachment size limit")
-    require(isinstance(request["assets"], list) and len(request["assets"]) == len(RELEASE_ASSETS),
-            "unexpected staged release asset list")
+    require(isinstance(request["assets"], list), "unexpected staged release asset list")
+    paths = _pinned_claim_paths(request["release"], len(request["assets"]) - len(FIXED_ASSETS))
+    expected = FIXED_ASSETS | {path.rsplit("/", 1)[1] for path in paths}
     assets = {item["path"]: item for item in (descriptor(row, "path") for row in request["assets"])}
-    require(assets.keys() == RELEASE_ASSETS, "staged asset names are missing, duplicated or unexpected")
+    require(assets.keys() == expected, "staged asset names are missing, duplicated or unexpected")
     require(assets[CONTRACTS_ASSET]["sha256"] == CONTRACTS_SHA256, "staged SCES schema differs from the policy pin")
     return request, assets
 
@@ -107,16 +111,20 @@ def verify_report(request, assets):
             and report.get("review_kind") == "separate-codex-executions"
             and report.get("outcome") == "structure-and-recorded-review-qualified"
             and report.get("gates") == GATES, "qualification report differs from the staged release or policy result")
-    path = f"sces/releases/{request['release']}/claims.json"
-    require(report.get("artifacts") == [{"path": path, "sha256": sha256(assets["claims.json"]).hexdigest()}],
-            "qualification report does not bind the staged claim payload")
-    claims = decode(assets["claims.json"])
+
+    def read_claims(path):
+        name = path.rsplit("/", 1)[1]
+        require(name in assets, "missing staged claim payload")
+        return assets[name]
+
+    require(isinstance(report.get("artifacts"), list)
+            and len(report["artifacts"]) == len(assets) - len(FIXED_ASSETS),
+            "qualification report does not bind all staged claim files")
+    claims = _read_pinned_claims(report, read_claims)
     coverage = report.get("coverage")
     require(isinstance(claims, list) and claims and isinstance(coverage, dict)
             and type(coverage.get("selected")) is int and coverage["selected"] == len(claims),
             "qualification coverage does not match the staged claim payload")
-    selected = [{key: row["claim"][key] for key in ("kind", "id", "revision")} for row in claims]
-    require(report.get("claims") == selected, "qualification selection differs from the staged claim revisions")
     return report
 
 
@@ -138,6 +146,15 @@ def verify_archive(content, request, descriptors):
     return verify_report(request, assets)
 
 
+def _require_effective(approved, observed, deadline):
+    require(approved <= observed, "authorization is not yet effective")
+    require(observed <= deadline, "authorization expired at evidence deadline")
+
+
+def _observed_at():
+    return datetime.now(timezone.utc)
+
+
 def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, notes_digest=None,
            authorization=None, authorization_digest=None):
     decision = None
@@ -151,7 +168,10 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
             tag = decision["tag"]
             notes_digest = sha256(encode(decision["notes"])).hexdigest()
     request, assets = load_request(raw_request, request_digest)
+    deadline = parse_utc_timestamp(request["evidence_deadline"], "evidence deadline")
     if decision is not None:
+        approved = parse_utc_timestamp(decision["approved_at"], "authorization")
+        require(approved <= deadline, "authorization after evidence deadline")
         require(decision["publication_commit"] == request["publication_candidate_commit"],
                 "publication commit differs from the owner authorization")
     require((archive_path is None) != (tag is None), "select either a local ZIP or a published tag")
@@ -161,10 +181,15 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         require(match(HEX_256, notes_digest), "supply the independently recorded release title and body SHA-256")
         content, public = fetch_public_archive(GitHub(), tag, request["publication_candidate_commit"],
                                                archive, notes_sha256=notes_digest)
+        published = parse_utc_timestamp(public.get("published_at"), "GitHub publication")
+        require(published <= deadline, "publication after evidence deadline")
         if decision is not None:
-            published = parse_utc_timestamp(public.get("published_at"), "GitHub publication")
-            approved = parse_utc_timestamp(decision["approved_at"], "authorization")
             require(published >= approved, "GitHub release was published before the recorded owner approval")
+        # Draft assets can predate publication. A later upload or edit must
+        # independently fall inside the evidence window.
+        created = parse_utc_timestamp(public.get("asset_created_at"), "GitHub asset creation")
+        updated = parse_utc_timestamp(public.get("asset_updated_at"), "GitHub asset update")
+        require(created <= updated <= deadline, "invalid asset chronology or attachment after evidence deadline")
     else:
         require(notes_digest is None and archive_path.is_file(), "supply a local regular ZIP file")
         require(archive_path.stat().st_size == archive["bytes"],
@@ -184,7 +209,21 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         "assets": request["assets"],
         "selected_claims": report["coverage"]["selected"],
     }
+    if public or decision is not None:
+        # Only an integrity-only local replay is independent of live authority.
+        # Check after all potentially expensive archive validation.
+        if decision is not None and not public:
+            _require_effective(approved, _observed_at(), deadline)
+        result["protected_main"] = current_publication_commit(GitHub(), request["publication_candidate_commit"])
+        observed = _observed_at()
+        if decision is not None:
+            _require_effective(approved, observed, deadline)
+        result["observed_at"] = observed.isoformat()
     if public:
+        # Notes remain mutable. Only the completed double observation of the
+        # tag, notes and verified archive can establish timely public delivery.
+        require(max(published, updated) <= observed <= deadline,
+                "public observation predates publication or upload, or follows the evidence deadline")
         result["public_release"] = public
     if decision is not None:
         result["authorization_record"] = {"sha256": authorization_digest, "principal": decision["principal"],

@@ -1,0 +1,22 @@
+{
+  "claim": "isc-reference-modify-software-normalized-attribute@2",
+  "claim_sha256": "018ae9d962b13e6ae9f1b4053bf7354b51b1576a70f8508584db2cc24cc21eb4",
+  "execution": "01a267cd-6cf0-7250-bf7e-03a59546e321",
+  "item_id": "item_13",
+  "native_output_sha256": "614becd388d231ff615e4778496aacd0647e15dc19584b03871e733db68c6a22",
+  "result": {
+    "checks": {
+      "applicability": true,
+      "attribute_tag": true,
+      "conditions": true,
+      "method_digest": true,
+      "premise_digest": true,
+      "premise_scope": true,
+      "state": true
+    },
+    "claim": "isc-reference-modify-software-normalized-attribute@2",
+    "reproduced": true,
+    "sha256": "018ae9d962b13e6ae9f1b4053bf7354b51b1576a70f8508584db2cc24cc21eb4"
+  },
+  "source_commit": "f4dce599a"
+}

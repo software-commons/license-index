@@ -1,0 +1,32 @@
+{
+  "id": "original-private-v2-evaluation-package",
+  "kind": "package_profile",
+  "member_clause_ids": [
+    "original-private-v2-evaluation-grant",
+    "original-private-v2-evaluation-risk",
+    "original-private-v2-evaluation-coverage"
+  ],
+  "message": "Limit all use, testing, modification, compilation and running changed versions solely to deciding whether to acquire the software for the single identified workflow? No production. First receipt of any covered software under this offer starts UTC calendar day one, including a partial day. Expire at the start of day 32 without restart even on redelivery or reinstallation. Recipient violations or out-of-scope use by the recipient end permissions immediately.",
+  "profile_entity_id": "a469251903a54f5684dbdde24befbfd4",
+  "profile_key": "original-private-v2-evaluation-package-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-private-v2-evaluation-package-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "use_software",
+    "commercial_use",
+    "modify_software",
+    "share_modifications",
+    "redistribute_source",
+    "redistribute_binary",
+    "commercial_redistribution",
+    "hosted_service_use",
+    "termination_for_breach",
+    "provide_coverage_statement"
+  ],
+  "version": "0.1.0",
+  "when": []
+}

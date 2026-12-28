@@ -1,0 +1,45 @@
+{
+  "kind": "claim",
+  "id": "cddl-1-0-liability-limit-normalized-attribute",
+  "revision": 1,
+  "subject": "e-ce4194c058924a3cb40deb3481e9ab3d",
+  "category": "derived",
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "restriction",
+  "scope": {
+    "activity": "assess-liability-for-specified-damages",
+    "authority": "oracle-open-source",
+    "edition": "cddl-1-0",
+    "material": "covered-software",
+    "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+    "licensing-attribute": "liability_limit"
+  },
+  "statement": "CDDL-1.0 section 7 limits liability of the listed parties for specified indirect, special, incidental and consequential damages. It preserves liability for negligent death or personal injury to the extent law prohibits limiting it and recognizes that some jurisdictions restrict exclusions of incidental and consequential damages. For the shared liability_limit question, this is a conditional finding limited to the exact selected premise scope and its stated exceptions.",
+  "value": "{\"applicability\":{\"activity\":\"assess-liability-for-specified-damages\",\"material\":\"covered-software\"},\"conditions\":[\"The exact CDDL-1-0 edition governs the covered material and the activity falls within the cited section.\",\"The claim concerns the listed parties and categories of damages in section 7.\"],\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}",
+  "conditions": [
+    "The exact CDDL-1-0 edition governs the covered material and the activity falls within the cited section.",
+    "The claim concerns the listed parties and categories of damages in section 7."
+  ],
+  "limitations": [
+    "Enforceability for particular parties and facts depends on applicable law.",
+    "This does not determine enforceability in any jurisdiction or whether a particular work is governed by this edition.",
+    "No finding for another CDDL edition, activity, or material is implied."
+  ],
+  "risks": [
+    "normative-semantics"
+  ],
+  "corroboration_required": false,
+  "derivation": "Version 1 of the shared CDDL family rule maps the exact selected term premise and separate publisher edition to a conditional shared-question state.",
+  "method": {
+    "path": "sces/artifacts/attribute-mapping-v1/cddl-family-three-attributes-rule.json",
+    "sha256": "3c431a85d5c3b19212162742be555db323f670b279db0a49cac0cf91fa1a1695"
+  },
+  "revalidation": {
+    "due": "2027-05-25T00:00:00Z",
+    "triggers": [
+      "The selected premise or exact Oracle source changes.",
+      "The question vocabulary, mapping rule or consumer semantics changes."
+    ]
+  }
+}

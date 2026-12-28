@@ -1,0 +1,21 @@
+{
+  "corrected_matrix_sha256_verified": true,
+  "six_corrections_exact": true,
+  "other_rows_unchanged": true,
+  "source_match": {
+    "rows": 33,
+    "unique_row_ids": 33,
+    "all_section_spans_match_hash_bound_bytes": true
+  },
+  "independent_immutable_acquisition": {
+    "success": true,
+    "bytes": 3314,
+    "sha256": "120ae34213c742ce7e844ce534e383c42c900b688b1061e4b2c08e1840ceacf2",
+    "matches_retained_text": true
+  },
+  "ready_for_frozen_claim_assembly": true,
+  "residual_uncertainties": [
+    "Unresolved values remain bounded observations of silence or incomplete coverage and must be preserved as such during assembly.",
+    "The matrix concerns the published reference edition, not work-specific adoption or legal effect."
+  ]
+}

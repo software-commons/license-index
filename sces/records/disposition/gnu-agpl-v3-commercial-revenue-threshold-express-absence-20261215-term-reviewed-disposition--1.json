@@ -1,0 +1,25 @@
+{
+  "kind": "disposition",
+  "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term-reviewed-disposition",
+  "revision": 1,
+  "target": {
+    "kind": "claim",
+    "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term",
+    "revision": 1
+  },
+  "evidence": "supported",
+  "verification": "independently-reviewed",
+  "finding": "none",
+  "research": {
+    "kind": "verification",
+    "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term-research",
+    "revision": 1
+  },
+  "review": {
+    "kind": "verification",
+    "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term-independent-review",
+    "revision": 1
+  },
+  "recorded": "2026-12-15T03:34:40Z",
+  "reason": "Complete 585-line FSF text: preamble and §§4, 6, 10 address prices, fees and charges; §6c uses 'noncommercially' for an occasional source-offer path. None conditions commercial permission on the recipient's revenue. §7 and work-specific additions limit extrapolation beyond the publisher edition."
+}

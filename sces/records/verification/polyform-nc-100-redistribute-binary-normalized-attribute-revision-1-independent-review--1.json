@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-redistribute-binary-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-redistribute-binary-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified publisher text grants distribution of copies of the covered software without specifying a format. The text separately provides the conditions for distributing permitted changes and delivering notices."
+    }
+  ],
+  "challenge": {
+    "method": "Compare a compiled reproduction of covered software with an unrelated executable packaged alongside it.",
+    "results": "The covered compiled copy can fall within the general distribution grant and remains subject to Notices. Bundling alone does not establish coverage for the unrelated executable. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-redistribute-binary-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "d11350ba38f533958d15831b2ee00737b1119ea1b46062042aa29d6481868a7e",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-redistribute-binary-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The mapping establishes conditional permission for covered copies. It makes no source-disclosure or copyleft finding and does not establish coverage or enforceability for a particular binary."
+  ],
+  "phase": "independent-review",
+  "reasoning": "A binary supplied or reproduced as covered software can be a copy within the distribution grant. The candidate preserves that material condition and the applicable distribution terms.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}

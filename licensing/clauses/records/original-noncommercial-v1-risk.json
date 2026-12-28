@@ -1,0 +1,56 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "c346904f4ce441c1bf387a0fec1b65c8",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ],
+  "id": "original-noncommercial-v1-risk",
+  "order": 8,
+  "qualifications": {
+    "composition": {
+      "id": "original-noncommercial-v1-risk-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-noncommercial-v1-risk-warranty-disclaimer-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-risk-liability-limit-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-noncommercial-v1-risk-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "7b12715e6bc1dbc3fff4ae131af24849e8bebc44",
+    "frozen_id": "risk",
+    "path": "risk.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "The offeror provides the covered material without any warranty, express or implied, to the extent allowed by law. This includes warranties of quality, fitness for a purpose and freedom from defects. To the extent allowed by law, the offeror accepts no liability for loss connected with the covered material or its use, copying, modification or distribution.\n",
+  "text_sha256": "3f016b707fc0e7ea2d548f0ffdc6a67afbf9de18c66d9e0e64f3d62db584fdad",
+  "variables": [],
+  "version": "0.1.0"
+}

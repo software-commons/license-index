@@ -1,0 +1,136 @@
+{
+  "kind": "receipt-jsonl-serialization-repair",
+  "mode": "shield",
+  "source_commit": "431099ca31f99370f69b61c77f72859dfeb58b63",
+  "statement": "Each original authentic direct-inspection JSON object was reserialized as one JSONL line; no receipt field, capture ID, execution ID, source fingerprint, or reviewer assessment changed. Every verification trace digest was updated to the exact new bytes. Original bytes are preserved in Git history and private evidence custody.",
+  "traces": [
+    {
+      "capture": "exec-07832654-64c9-43a5-84ea-6bacc0880514",
+      "execution": "01a26427-d113-76b2-94f3-9d6b4f16ffe6",
+      "new_sha256": "0341cf5813f96d7d22fa265cc5a9fb9294508eac8c67a65bef61656c767f32b2",
+      "old_sha256": "e534579a944aaf518b05ea5d800b6c121b3aadf230898be07c2bdd04c5e1301a",
+      "trace": "sces/artifacts/polyform-shield-source-group/01a26427-d113-76b2-94f3-9d6b4f16ffe6-publisher-receipt.jsonl",
+      "verifications": [
+        {
+          "new_sha256": "3020c6842744803706ca0e778de9a0e4aee9b1e2218a6ca98d2a6035824d2585",
+          "old_sha256": "c37fb2886e07967c70b9a5035688d16c1d6807297d2bc79261d4a0b397f95034",
+          "path": "sces/records/verification/polyform-shield-100-carry-notice-attributions-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "b05228e8886ad5b53b64fec97da998dddb1ead02ed20426cca2e7c18a01374ee",
+          "old_sha256": "d019865e245a91b6c079fe6ab96e0ae2ce50c531b54473029dd070e978e7cfa8",
+          "path": "sces/records/verification/polyform-shield-100-commercial-use-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "e798094cfe348da73061eb6a3553d7d6265147692c4e8d587abbb9c6c4030686",
+          "old_sha256": "5be76475980120183eeceb424f508fa25567b221cd5f0bb107d0e80b9dfabe88",
+          "path": "sces/records/verification/polyform-shield-100-copyright-grant-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "ae1319cc202e15040f40f99df92fb808b9eb199ced7c71d0537b9f5f5306ddac",
+          "old_sha256": "29f22c2fb153aca175950a3f1f0a6911ca2058e4ba28c7572492dd58f3a93ddd",
+          "path": "sces/records/verification/polyform-shield-100-liability-limit-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "84de997c38e8de1271f8a64aef95b11a0c401545d5fa5f7ffeff0d0fb907bac0",
+          "old_sha256": "3ec12d6b4b8bdb7527360661ec02ef40f317017d6294ecdae62f0d02e4e9955a",
+          "path": "sces/records/verification/polyform-shield-100-modify-software-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "a3351b8794beb432af7a3eea5c722badaa7e1a3943757bf5207840a45cf7b202",
+          "old_sha256": "5b9df9d080a27d7aa63fa4367e255ccfbc6f1432b0052c33dde0aafca10d5c44",
+          "path": "sces/records/verification/polyform-shield-100-redistribute-binary-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "2028691dfb5cc8b5b90d81422ed90de90731a05d4da4b2d80da8cf250eb73894",
+          "old_sha256": "5026f81e2b0f6eb90cf12c16f060585567a657160c5ab2929781df9808638c77",
+          "path": "sces/records/verification/polyform-shield-100-redistribute-source-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "d932d5a3065da1a6d09d0035ef88fe4ca80950c0969263a12c68d194d12a133f",
+          "old_sha256": "4288ae657a5ebd298636030801a45b2e5712ec60f253f643fa3aa25456a31ab4",
+          "path": "sces/records/verification/polyform-shield-100-share-modifications-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "bd796a6cf6feedae429747be47c323ce66acf1d03e87cfc2c446e7085ef6da34",
+          "old_sha256": "ed02d7452d12e1df5c5a722bdae56a432e214bf30895c940233fc86ad3200a4c",
+          "path": "sces/records/verification/polyform-shield-100-termination-for-breach-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "30b8ff04060a614899173ed142defc4f6c406a529fc43cca6eab390e0a182cd6",
+          "old_sha256": "2e4481efea809f0254c6a7d1106bb03c119703fdc91b28849e2a5948d9a88781",
+          "path": "sces/records/verification/polyform-shield-100-use-software-normalized-attribute-revision-1-research--1.json"
+        },
+        {
+          "new_sha256": "24f343cb4fe31530a471c168803fd9b574136807702e4d862ba0858b96eb5130",
+          "old_sha256": "4c35658134fbce56414a181cfa92d6d2a96c03d73f9932ea298c658842a9c990",
+          "path": "sces/records/verification/polyform-shield-100-warranty-disclaimer-normalized-attribute-revision-1-research--1.json"
+        }
+      ]
+    },
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+      "new_sha256": "c9a7981f9aa5b6c46578518db5840b648c2f570df19e7c38872cc1ae59a33c94",
+      "old_sha256": "9659aa9fce1d90cb1bd364a1189b1800216879ed0e260dc1deb004ca27738c45",
+      "trace": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "verifications": [
+        {
+          "new_sha256": "72a1909ccf8da4fb7546fa5fa138ee2626bf47faca964fdab1eac5173f8e786c",
+          "old_sha256": "84dd00967c2f02b3b23f3f4f73b8dc997c5615051b05a7beffe51bc0df4a5760",
+          "path": "sces/records/verification/polyform-shield-100-carry-notice-attributions-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "23d2498471672e0d3cbe8855a932805df32196bf61e54250c5f19e10d067791f",
+          "old_sha256": "77dfb28da7647e17450729e6e725760238cc5049177b8209dcd1a922c773661e",
+          "path": "sces/records/verification/polyform-shield-100-commercial-use-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "7b5e40414b39b68152f368da447ace94d57066c7b3ff263138d0654cf0adeac9",
+          "old_sha256": "5dab9b39fede05fae6140aba6ec6b4f26aff4a3acb39886997530a8c1de8a8d3",
+          "path": "sces/records/verification/polyform-shield-100-copyright-grant-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "db67170d8913a9244b3ea957cf777c0548005ab6b2eff63540673b94b5836609",
+          "old_sha256": "948a232e9a150185438a1ab6c0db3afd24e25cba363e42855169151298df4aa1",
+          "path": "sces/records/verification/polyform-shield-100-liability-limit-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "ffb78fea1f5cef2aefbbbc2763089bb377dd7b75c54c6cb72235f868ea2134e4",
+          "old_sha256": "4152925782e7e61a2d1c68f9c379391973a6f64c8d129d50adb60d14248fcec1",
+          "path": "sces/records/verification/polyform-shield-100-modify-software-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "efb42a87b462e9f8c290cf4ed720226716c35bbd7cc4c5bda808d721d3793ab7",
+          "old_sha256": "36aebd42cdc389f65885758e4bdaead3c425a0b3843ecb9595b522e2419a3732",
+          "path": "sces/records/verification/polyform-shield-100-redistribute-binary-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "261f8613a361f6e647ed09e8f855c479e05f812aa452d43b6d6d880caa6cf2a5",
+          "old_sha256": "bfea9b02d9014348f4bd20ff88b1ef299342e68a45d9c74e2637c04e612a3757",
+          "path": "sces/records/verification/polyform-shield-100-redistribute-source-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "01ba2fa1aa774d3d811d50bc8ac361d311ca81a82b5d294a27281719ff58881c",
+          "old_sha256": "64d5851a8e37077a3a55e82abe1070d690fc04c9939c93f5b8d2f3afa8ca3b71",
+          "path": "sces/records/verification/polyform-shield-100-share-modifications-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "b3fda4d2b9e3399aaef40c9e3cc2f7dfcb233e13d16439cfef8775c898ed5649",
+          "old_sha256": "1b8de3921147c5153125969307d8fa5be7d3e50e578d5596fa89cfc34c6d583e",
+          "path": "sces/records/verification/polyform-shield-100-termination-for-breach-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "7cce1ac5c8040f8dce339b9f299e0443d884d6ec123bd66bd8e2b8ed0b7c91b8",
+          "old_sha256": "1f1e6504da340f08c8d3e526b9418682855555c4dfa6b43209651e119bafbf74",
+          "path": "sces/records/verification/polyform-shield-100-use-software-normalized-attribute-revision-1-independent-review--1.json"
+        },
+        {
+          "new_sha256": "9eaa74af05ce9d824d47ad115261eca24bc373f3b651181b317826185ac06679",
+          "old_sha256": "035187f951523b1bc918af2b623e43728d0fb24b0a55fb8fd2045e5fab0a3c3a",
+          "path": "sces/records/verification/polyform-shield-100-warranty-disclaimer-normalized-attribute-revision-1-independent-review--1.json"
+        }
+      ]
+    }
+  ]
+}

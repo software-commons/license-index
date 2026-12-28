@@ -1,0 +1,125 @@
+{
+  "citation_checks": {
+    "epl-20-section-3-2-a-source-licensing-alternatives-full-profile-source": {
+      "end": 6842,
+      "result": "reproduced",
+      "sha256": "c7b34ee093d96fc9f2841a944c7d08c765b28ecded962660d9f290b72d525298",
+      "start": 6400
+    },
+    "epl-20-section-4-commercial-product-distribution-full-profile-grant-context": {
+      "end": 3015,
+      "result": "reproduced",
+      "sha256": "67ce51e36e0ab39e9daf620999204fc5b27161e99f026c56f2dd9ae10ac44fb7",
+      "start": 2683
+    },
+    "epl-20-section-4-commercial-product-distribution-full-profile-source": {
+      "end": 9333,
+      "result": "reproduced",
+      "sha256": "05aaaee84a486f37445b1bd6a0cb39ba771c1dd08a6aa666e73e94f76a90cb26",
+      "start": 7232
+    },
+    "epl-20-section-5-no-warranty-full-profile-source": {
+      "end": 10099,
+      "result": "reproduced",
+      "sha256": "6d4914c9a101e4336b65ae3227b6966a2228046f935037b177da4b3f55c14d75",
+      "start": 9333
+    },
+    "epl-20-section-6-liability-disclaimer-full-profile-source": {
+      "end": 10712,
+      "result": "reproduced",
+      "sha256": "ef5f1a95cd2f773a781ac6c9e5c18e79a4ba905cacfe281fb14a5e48109e2804",
+      "start": 10099
+    },
+    "epl-20-section-7-material-breach-and-cure-full-profile-source": {
+      "end": 11995,
+      "result": "reproduced",
+      "sha256": "f5f52c75cd1671d9fc2e9b9e134ebdd51c76e46a15bf9d431efa89b28a65d519",
+      "start": 11444
+    }
+  },
+  "claim_sha256": {
+    "epl-20-full-profile-carry-notice-attributions-attribute-mapping": "293722d6303ff244c7f34bc584561b1de7fc15eff06510ba61a668b87a7395fa",
+    "epl-20-full-profile-commercial-redistribution-attribute-mapping": "0eacef83bd7ceecb42fc779e8d314824ffc4c3e9da949e32dfba3abafab1ccbd",
+    "epl-20-full-profile-liability-limit-attribute-mapping": "014caa62c510ded68953ee6dbdb63f65b4af96932a8f4f787a51b04d11eda290",
+    "epl-20-full-profile-modify-software-attribute-mapping": "d44f046a9821f4f3ecdab325edbec06c71b7700fc89b1cb7513117cc1e5a22c4",
+    "epl-20-full-profile-redistribute-binary-attribute-mapping": "3a2c757f6230534b1bb2313bedfbd92d85fb9858b54d6927b2a26998ed8a85ec",
+    "epl-20-full-profile-redistribute-source-attribute-mapping": "644005015f199546006be2a874dfc7f73dba35eb66289464c5d628fc6b775536",
+    "epl-20-full-profile-share-modifications-attribute-mapping": "fa33956a085d2c3c225b5df212f6234f5b9b3575fd3cf66a0055c34fa5afa4cb",
+    "epl-20-full-profile-termination-for-breach-attribute-mapping": "628b196813137c3132766d905ce12dc9d9fbc95388a0aa4f5f647646a380a15d",
+    "epl-20-full-profile-warranty-disclaimer-attribute-mapping": "62aac71b0e3f5c5936d2c2f9838cf9fea628db477165d8e43297599977a20fb6",
+    "epl-20-section-3-2-a-source-licensing-alternatives": "fd1f56c56800b63bc3e4de468c0ac2bcca830817e063e6e4cb6f04313c4af685",
+    "epl-20-section-4-commercial-product-distribution": "21c8233618ee5cbdb18a818e83baaacbde38c3b8653f0723c5a5d4424722172e",
+    "epl-20-section-5-no-warranty": "4848b38c6671229e49e5c17b6b469e313077e64b6bf6ff9d511cf823d06c97f2",
+    "epl-20-section-6-liability-disclaimer": "4c8c68b5e3071ec775cd8ac1122dca6542dace254bc82642e100d6560dd571d2",
+    "epl-20-section-7-material-breach-and-cure": "688134ec6a7db41ddacf85fdf6e3702ceef981289e7635b0eb64175b0773ad70"
+  },
+  "dependency_ids": {
+    "epl-20-full-profile-carry-notice-attributions-attribute-mapping": [
+      "epl-20-full-profile-carry-notice-attributions-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-commercial-redistribution-attribute-mapping": [
+      "epl-20-full-profile-commercial-redistribution-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-liability-limit-attribute-mapping": [
+      "epl-20-full-profile-liability-limit-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-modify-software-attribute-mapping": [
+      "epl-20-full-profile-modify-software-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-redistribute-binary-attribute-mapping": [
+      "epl-20-full-profile-redistribute-binary-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-redistribute-source-attribute-mapping": [
+      "epl-20-full-profile-redistribute-source-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-share-modifications-attribute-mapping": [
+      "epl-20-full-profile-share-modifications-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-termination-for-breach-attribute-mapping": [
+      "epl-20-full-profile-termination-for-breach-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-full-profile-warranty-disclaimer-attribute-mapping": [
+      "epl-20-full-profile-warranty-disclaimer-attribute-mapping-full-profile-premise"
+    ],
+    "epl-20-section-3-2-a-source-licensing-alternatives": [
+      "epl-20-section-3-2-a-source-licensing-alternatives-full-profile-source"
+    ],
+    "epl-20-section-4-commercial-product-distribution": [
+      "epl-20-section-4-commercial-product-distribution-full-profile-grant-context",
+      "epl-20-section-4-commercial-product-distribution-full-profile-source"
+    ],
+    "epl-20-section-5-no-warranty": [
+      "epl-20-section-5-no-warranty-full-profile-source"
+    ],
+    "epl-20-section-6-liability-disclaimer": [
+      "epl-20-section-6-liability-disclaimer-full-profile-source"
+    ],
+    "epl-20-section-7-material-breach-and-cure": [
+      "epl-20-section-7-material-breach-and-cure-full-profile-source"
+    ]
+  },
+  "mapping_findings": {
+    "epl-20-full-profile-carry-notice-attributions-attribute-mapping": "supported",
+    "epl-20-full-profile-commercial-redistribution-attribute-mapping": "failed",
+    "epl-20-full-profile-liability-limit-attribute-mapping": "supported",
+    "epl-20-full-profile-modify-software-attribute-mapping": "supported",
+    "epl-20-full-profile-redistribute-binary-attribute-mapping": "failed",
+    "epl-20-full-profile-redistribute-source-attribute-mapping": "failed",
+    "epl-20-full-profile-share-modifications-attribute-mapping": "failed",
+    "epl-20-full-profile-termination-for-breach-attribute-mapping": "supported",
+    "epl-20-full-profile-warranty-disclaimer-attribute-mapping": "supported",
+    "epl-20-section-3-2-a-source-licensing-alternatives": "supported",
+    "epl-20-section-4-commercial-product-distribution": "supported",
+    "epl-20-section-5-no-warranty": "supported",
+    "epl-20-section-6-liability-disclaimer": "supported",
+    "epl-20-section-7-material-breach-and-cure": "supported"
+  },
+  "run_chronology": {
+    "research_commit": "c87eb7f57ddfb66a5c088976d3f6bcde800b3d55",
+    "research_execution": "01a277a1-7ba0-78b3-9bbd-b1f0212f3cf5",
+    "review_execution": "01a277ac-7870-7c71-9cf8-0ff31f467b0c",
+    "review_source_retrieved_at": "2026-12-15T03:10:18Z"
+  },
+  "source_bytes": 14198,
+  "source_sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303"
+}

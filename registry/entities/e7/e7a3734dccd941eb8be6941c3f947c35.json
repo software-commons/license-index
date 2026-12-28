@@ -1,0 +1,25 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "clause_key": "original-private-v2-evaluation-risk",
+  "crosswalks": [],
+  "id": "e7a3734dccd941eb8be6941c3f947c35",
+  "identity_claim": {
+    "id": "original-private-v2-evaluation-risk-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "clause-id": "original-private-v2-evaluation-risk",
+    "clause-version": "0.1.0",
+    "edition": "original-private-v2-0.1.0",
+    "provenance": "sha256:9c303b9bb25b166d68e2442cc3995792dcac4232dd19f268b2803fa11ba2ffe6",
+    "representation": "controlled-git-source-candidate",
+    "revision": "9c303b9bb25b166d68e2442cc3995792dcac4232dd19f268b2803fa11ba2ffe6"
+  },
+  "kind": "clause",
+  "name": "original-private-v2-evaluation-risk",
+  "relations": [],
+  "state": "active"
+}

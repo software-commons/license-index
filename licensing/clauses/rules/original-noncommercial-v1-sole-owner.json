@@ -1,0 +1,36 @@
+{
+  "id": "original-noncommercial-v1-sole-owner",
+  "kind": "require_attestation",
+  "message": "Does the offeror currently hold all copyright in every entire listed file, including acquired rights? List release-root paths only. This package excludes mixed-ownership files entirely, overriding any generic option to identify portions.",
+  "profile_entity_id": "0b14fe84b7d7443eba0c065bf6e6886c",
+  "profile_key": "original-noncommercial-v1-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-noncommercial-v1-sole-owner-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "copyright_grant",
+    "provide_coverage_statement"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "commercial_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "copyright_grant",
+      "decision": "permit"
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "decision": "require"
+    }
+  ]
+}

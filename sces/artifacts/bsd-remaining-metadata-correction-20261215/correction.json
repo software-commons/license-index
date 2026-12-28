@@ -1,0 +1,62 @@
+{
+  "schema": "software-commons/unpublished-bsd-metadata-correction-v1",
+  "recorded": "2026-12-15T05:34:12Z",
+  "trusted_base": "ebe997dd52518401df409a6530caed53d16cefa1",
+  "reason": "The exact OSI displayed BSD operative notices govern the named documentary-template editions, and the four cited opening grants state permission matching their claim modalities.",
+  "limits": [
+    "No work-specific adoption, ownership, additional rights, or legal effect is established.",
+    "The correction affects only unpublished draft records absent from the trusted base.",
+    "Source locators, bytes where captured, claim text, and dependency bases are unchanged.",
+    "Independent authority and citation review is required before selection."
+  ],
+  "changes": [
+    {
+      "path": "sces/records/source/bsd-2-clause-osi-rendered-notice-20261215--1.json",
+      "field": "/role",
+      "before": "official-documentation",
+      "after": "governing",
+      "old_record_sha256": "00a0d7f61a7bc997e6a1a89d3bc1f353aa77f4191bcf8c0f042c026447a9ccf9",
+      "new_record_sha256": "d64dca3caa5dbd009d1389c0e59707cc10639c1f0eb53411946404df72505083"
+    },
+    {
+      "path": "sces/records/dependency/bsd-2-clause-osi-use-software-full-profile-20261215-term-publisher-source--1.json",
+      "field": "/citation/modality",
+      "before": "conditional",
+      "after": "permitted",
+      "old_record_sha256": "b6cc06f2cedc2117a99cf0f030c876f64185ec3c3c17774f098136f4c1814557",
+      "new_record_sha256": "9dd7d0931f66a097a3badfd091919b9c96d08c1919f7f0e52a9cfd0c627a4d2e"
+    },
+    {
+      "path": "sces/records/dependency/bsd-2-clause-osi-modify-software-full-profile-20261215-term-publisher-source--1.json",
+      "field": "/citation/modality",
+      "before": "conditional",
+      "after": "permitted",
+      "old_record_sha256": "fd3e1c0b3751d218de1e66756f0ca6d6e03219ef9de2ceda1d997172f6ccd123",
+      "new_record_sha256": "c539c50f614aa8f29d59b5c61e3723761dbfc5da810fffd3146ef7df7b1fd21a"
+    },
+    {
+      "path": "sces/records/source/bsd-3-clause-osi-rendered-notice-20261215--1.json",
+      "field": "/role",
+      "before": "official-documentation",
+      "after": "governing",
+      "old_record_sha256": "8a2acf70d277a69cf7f8c7b3fcf6a248e418a16706816551fdb3b31151f1f4f5",
+      "new_record_sha256": "6ac3e5d10341f730fe5e43335f6bbe87d454d53f699bf9a7fd46ad49e4008db0"
+    },
+    {
+      "path": "sces/records/dependency/bsd-3-clause-osi-use-software-full-profile-20261215-term-publisher-source--1.json",
+      "field": "/citation/modality",
+      "before": "conditional",
+      "after": "permitted",
+      "old_record_sha256": "505a55223ea74f4482fb7d4b81846ac0f29598e9c7f333476b6b45abc1dd65ef",
+      "new_record_sha256": "3989c6198e1b9e2f720434f93299eb94c9b4851d515548085709afaa04036ca1"
+    },
+    {
+      "path": "sces/records/dependency/bsd-3-clause-osi-modify-software-full-profile-20261215-term-publisher-source--1.json",
+      "field": "/citation/modality",
+      "before": "conditional",
+      "after": "permitted",
+      "old_record_sha256": "a8981226106925bb9dcb863cd1fe46f43ab88bbb2c5d2fc30160b814a19361dd",
+      "new_record_sha256": "edebce3debc4de94af8347aff29d2467f886ce91c181fba2e67340d4e4b5718a"
+    }
+  ]
+}

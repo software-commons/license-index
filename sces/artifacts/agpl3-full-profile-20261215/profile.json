@@ -1,0 +1,343 @@
+{
+  "identity": {
+    "entity_id": "1714ff59fbf8472db36867fe95786a84",
+    "edition": "gnu-agpl-3.0",
+    "expression": "AGPL-3.0-only",
+    "distinct_direct_source_entity": "f8a1ebcea6a140c495e1031da3702588"
+  },
+  "policy": {
+    "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+    "bundle_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+  },
+  "source": {
+    "url": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+    "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "bytes": 34523,
+    "successful_official_web_opens": 1,
+    "failed_direct_shell_fetches": 1,
+    "shell_failure": "DNS lookup failed",
+    "inspection_event": "web open turn62view0, complete text through turn63view0"
+  },
+  "selection": "none",
+  "independent_review": "pending",
+  "matrix": [
+    {
+      "attribute": "use_software",
+      "classification": "existing-research-claim",
+      "mapping": "gnu-agpl-3-0-run-unmodified-program-use-software-attribute-mapping@1",
+      "boundary": "Exact existing claim scope governs; the five core mappings await independent review in this source commit."
+    },
+    {
+      "attribute": "commercial_use",
+      "classification": "provisional-supported",
+      "state": "permit",
+      "section": 2,
+      "span": [
+        6957,
+        8308
+      ],
+      "span_sha256": "3a4f4b37054b9e60ac35e2d4f6b3df71eb183f23c4138e4359e81e64673826b6",
+      "premise": "gnu-agpl-v3-profile-commercial-use@1",
+      "mapping": "gnu-agpl-v3-profile-commercial-use-attribute-mapping@1",
+      "boundary": "This covers running, not commercial conveyance or an independently defined product."
+    },
+    {
+      "attribute": "commercial_revenue_threshold",
+      "classification": "bounded-explicit-absence-candidate",
+      "state": null,
+      "reason": "No explicit revenue threshold; silence cannot prove bounded absence."
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "classification": "unresolved",
+      "state": null,
+      "reason": "Charging for a verbatim source copy does not establish permission to redistribute software in a commercial product."
+    },
+    {
+      "attribute": "competing_product_use",
+      "classification": "unresolved",
+      "state": null,
+      "reason": "No competition-specific scope is defined."
+    },
+    {
+      "attribute": "provide_competing_product",
+      "classification": "unresolved",
+      "state": null,
+      "reason": "No competition-specific offering scope is defined."
+    },
+    {
+      "attribute": "modify_software",
+      "classification": "provisional-supported",
+      "state": "permit",
+      "section": 2,
+      "span": [
+        6957,
+        8308
+      ],
+      "span_sha256": "3a4f4b37054b9e60ac35e2d4f6b3df71eb183f23c4138e4359e81e64673826b6",
+      "premise": "gnu-agpl-v3-profile-modify-software@1",
+      "mapping": "gnu-agpl-v3-profile-modify-software-attribute-mapping@1",
+      "boundary": "Conveying modified works invokes sections 4 and 5."
+    },
+    {
+      "attribute": "share_modifications",
+      "classification": "existing-research-claim",
+      "mapping": "gnu-agpl-3-0-modified-source-conveyance-share-modifications-attribute-mapping@1",
+      "boundary": "Exact existing claim scope governs; the five core mappings await independent review in this source commit."
+    },
+    {
+      "attribute": "redistribute_source",
+      "classification": "existing-research-claim",
+      "mapping": "gnu-agpl-3-0-verbatim-source-conveyance-redistribute-source-attribute-mapping@1",
+      "boundary": "Exact existing claim scope governs; the five core mappings await independent review in this source commit."
+    },
+    {
+      "attribute": "redistribute_binary",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 6,
+      "span": [
+        11593,
+        17060
+      ],
+      "span_sha256": "c96d64e94de8d1d3ebfe1880cdc17168b2f9bc818229e74873bf44c3d2ff4dd2",
+      "premise": "gnu-agpl-v3-profile-redistribute-binary@1",
+      "mapping": "gnu-agpl-v3-profile-redistribute-binary-attribute-mapping@1",
+      "boundary": "One of the five section 6 source-delivery routes must apply; User Product conditions may add duties."
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "classification": "bounded-explicit-absence-candidate",
+      "state": null,
+      "reason": "Section 4 notices do not identify offeror and precise covered portions as this question requires."
+    },
+    {
+      "attribute": "provide_license_text_with_copies",
+      "classification": "provisional-supported",
+      "state": "require",
+      "section": 4,
+      "span": [
+        9096,
+        9717
+      ],
+      "span_sha256": "8da7b3b7b7732acefa905469f05d9939499cc926b89021cfcc96b516afc8fb5c",
+      "premise": "gnu-agpl-v3-profile-provide-license-text-with-copies@1",
+      "mapping": "gnu-agpl-v3-profile-provide-license-text-with-copies-attribute-mapping@1",
+      "boundary": "Modified source and object code inherit relevant section 4 duties via sections 5 and 6."
+    },
+    {
+      "attribute": "pass_on_original_offer_notice",
+      "classification": "bounded-explicit-absence-candidate",
+      "state": null,
+      "reason": "Section 4 copyright/license notices do not establish the full original-offeror and covered-portions duty."
+    },
+    {
+      "attribute": "source_disclosure",
+      "classification": "existing-research-claim",
+      "mapping": "gnu-agpl-3-0-physical-object-code-source-option-source-disclosure-attribute-mapping@1",
+      "boundary": "Exact existing claim scope governs; the five core mappings await independent review in this source commit."
+    },
+    {
+      "attribute": "reciprocity_file",
+      "classification": "provisional-supported",
+      "state": "require",
+      "section": 5,
+      "span": [
+        9717,
+        11593
+      ],
+      "span_sha256": "bde016e66aa44e1da903a06814e982ee0bc1e2fdd155885133f20cc30465fdd3",
+      "premise": "gnu-agpl-v3-profile-reciprocity-file@1",
+      "mapping": "gnu-agpl-v3-profile-reciprocity-file-attribute-mapping@1",
+      "boundary": "Independent aggregate parts are excluded; actual file and combination boundaries need evidence."
+    },
+    {
+      "attribute": "reciprocity_work",
+      "classification": "existing-research-claim",
+      "mapping": "gnu-agpl-3-0-modified-source-whole-work-license-reciprocity-work-attribute-mapping@1",
+      "boundary": "Exact existing claim scope governs; the five core mappings await independent review in this source commit."
+    },
+    {
+      "attribute": "preserve_copyright_notice",
+      "classification": "provisional-supported",
+      "state": "require",
+      "section": 4,
+      "span": [
+        9096,
+        9717
+      ],
+      "span_sha256": "8da7b3b7b7732acefa905469f05d9939499cc926b89021cfcc96b516afc8fb5c",
+      "premise": "gnu-agpl-v3-profile-preserve-copyright-notice@1",
+      "mapping": "gnu-agpl-v3-profile-preserve-copyright-notice-attribute-mapping@1",
+      "boundary": "The exact notice of a particular work remains unverified."
+    },
+    {
+      "attribute": "give_attribution",
+      "classification": "unresolved",
+      "state": null,
+      "reason": "Section 7(b) allows additional attribution terms, but no default author-credit duty is shown."
+    },
+    {
+      "attribute": "carry_notice_attributions",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 7,
+      "span": [
+        17060,
+        20304
+      ],
+      "span_sha256": "46dccc0a2b28b303e25a317b3949f07b3b20bf6cfe31117837a1ca1ba8cf22b6",
+      "premise": "gnu-agpl-v3-profile-carry-notice-attributions@1",
+      "mapping": "gnu-agpl-v3-profile-carry-notice-attributions-attribute-mapping@1",
+      "boundary": "Requires an authorized, actually applicable additional term; AGPLv3 alone does not impose general author credit."
+    },
+    {
+      "attribute": "mark_changes",
+      "classification": "provisional-supported",
+      "state": "require",
+      "section": 5,
+      "span": [
+        9717,
+        11593
+      ],
+      "span_sha256": "bde016e66aa44e1da903a06814e982ee0bc1e2fdd155885133f20cc30465fdd3",
+      "premise": "gnu-agpl-v3-profile-mark-changes@1",
+      "mapping": "gnu-agpl-v3-profile-mark-changes-attribute-mapping@1",
+      "boundary": "Private changes without conveyance do not trigger section 5."
+    },
+    {
+      "attribute": "copyright_grant",
+      "classification": "unresolved",
+      "state": null,
+      "reason": "The question combines copy, modify, and distribute; no single narrow route establishes all three under one scope."
+    },
+    {
+      "attribute": "patent_grant",
+      "classification": "provisional-supported",
+      "state": "permit",
+      "section": 11,
+      "span": [
+        23663,
+        27535
+      ],
+      "span_sha256": "23b4621b79c4fa047b730e2f7233f9fba89b99a8a20bb9a7dc53c9bcba470ab7",
+      "premise": "gnu-agpl-v3-profile-patent-grant@1",
+      "mapping": "gnu-agpl-v3-profile-patent-grant-attribute-mapping@1",
+      "boundary": "Only contributor-controlled essential claims for the contributor version; further modifications may exceed the grant."
+    },
+    {
+      "attribute": "trademark_use",
+      "classification": "bounded-explicit-absence-candidate",
+      "state": null,
+      "reason": "Section 7(e) allows additional trademark disclaimers, but no general grant is shown."
+    },
+    {
+      "attribute": "promotional_name_use",
+      "classification": "bounded-explicit-absence-candidate",
+      "state": null,
+      "reason": "Section 7(d) allows an added publicity-name limit; the default rule is unresolved."
+    },
+    {
+      "attribute": "hosted_service_use",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 13,
+      "span": [
+        28224,
+        29402
+      ],
+      "span_sha256": "834a6e80febc77968e0edb867ae0cdcb96d45b96e48be9e7d5c7898ecbde2430",
+      "premise": "gnu-agpl-v3-profile-hosted-service-use@1",
+      "mapping": "gnu-agpl-v3-profile-hosted-service-use-attribute-mapping@1",
+      "boundary": "Running a service is not itself conveyance; unmodified and non-network versions differ."
+    },
+    {
+      "attribute": "network_source_offer",
+      "classification": "existing-selected-claim",
+      "mapping": "gnu-agpl-v3-network-source-offer-normalized-attribute@1",
+      "boundary": "Exact existing claim scope governs; the five core mappings await independent review in this source commit."
+    },
+    {
+      "attribute": "ai_training",
+      "classification": "unresolved",
+      "state": null,
+      "reason": "No training-specific treatment or bounded absence is established."
+    },
+    {
+      "attribute": "warranty_disclaimer",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 15,
+      "span": [
+        30691,
+        31274
+      ],
+      "span_sha256": "946fa133951778fd31667c3a0fb7b237a799de7e4226ad3010b49cb575b407f0",
+      "premise": "gnu-agpl-v3-profile-warranty-disclaimer@1",
+      "mapping": "gnu-agpl-v3-profile-warranty-disclaimer-attribute-mapping@1",
+      "boundary": "Section 7(a) may allow different terms for added material; actual adoption and applicable law matter."
+    },
+    {
+      "attribute": "liability_limit",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 16,
+      "span": [
+        31274,
+        31912
+      ],
+      "span_sha256": "d67761aa50134eba900d96db12272662898d657cb240fa0e79f5e06a7de0154c",
+      "premise": "gnu-agpl-v3-profile-liability-limit@1",
+      "mapping": "gnu-agpl-v3-profile-liability-limit-attribute-mapping@1",
+      "boundary": "Section 17 governs interpretation; section 7(a) may allow different terms for added material."
+    },
+    {
+      "attribute": "termination_for_breach",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 8,
+      "span": [
+        20304,
+        21671
+      ],
+      "span_sha256": "f15bb888a743f0545d6a608ed186c846ce32e03780f6ac5e9ce4ccbae9458727",
+      "premise": "gnu-agpl-v3-profile-termination-for-breach@1",
+      "mapping": "gnu-agpl-v3-profile-termination-for-breach-attribute-mapping@1",
+      "boundary": "Cessation and cure can reinstate rights; downstream recipients retain their licenses."
+    },
+    {
+      "attribute": "reinstatement_after_cure",
+      "classification": "provisional-supported",
+      "state": "conditional",
+      "section": 8,
+      "span": [
+        20304,
+        21671
+      ],
+      "span_sha256": "f15bb888a743f0545d6a608ed186c846ce32e03780f6ac5e9ce4ccbae9458727",
+      "premise": "gnu-agpl-v3-profile-reinstatement-after-cure@1",
+      "mapping": "gnu-agpl-v3-profile-reinstatement-after-cure-attribute-mapping@1",
+      "boundary": "The 60-day silence and first-notice 30-day cure routes have distinct conditions."
+    },
+    {
+      "attribute": "governing_law",
+      "classification": "bounded-explicit-absence-candidate",
+      "state": null,
+      "reason": "No express choice appears; silence is not an explicit-absence claim."
+    },
+    {
+      "attribute": "special_exception",
+      "classification": "provisional-supported",
+      "state": "permit",
+      "section": 13,
+      "span": [
+        28224,
+        29402
+      ],
+      "span_sha256": "834a6e80febc77968e0edb867ae0cdcb96d45b96e48be9e7d5c7898ecbde2430",
+      "premise": "gnu-agpl-v3-profile-special-exception@1",
+      "mapping": "gnu-agpl-v3-profile-special-exception-attribute-mapping@1",
+      "boundary": "Each part retains its license; this does not grant a general exception or other-edition compatibility."
+    }
+  ]
+}

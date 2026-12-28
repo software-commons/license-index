@@ -1,6 +1,6 @@
 # Scope and identities
 
-Software Commons License Index owns records for software licensing instruments, including governing terms for code, relevant documentation and data, exceptions, public-domain dedications, and related notices. It includes historical editions and publicly documented source-available and proprietary terms when suitably sourced. Project-specific compliance, blanket compatibility verdicts, dependency security, and custom contract drafting are outside the scope.
+Software Commons License Index owns records for software licensing instruments, including governing terms for code, relevant documentation and data, exceptions, public-domain dedications, and related notices. It includes historical editions and publicly documented source-available and proprietary terms when suitably sourced. The application can compose reviewable custom-license drafts from separately qualified, reusable clauses; those drafts are user outputs, not admitted canonical instruments. Project-specific compliance, blanket compatibility verdicts, dependency security, legal certification, and unconstrained custom contract drafting are outside the scope.
 
 | Record | Admission criterion |
 | --- | --- |

@@ -1,0 +1,12 @@
+{
+  "id": "original-minimal-v23-authority-attestation",
+  "version": "0.1.0",
+  "kind": "require_attestation",
+  "when": [{"attribute": "copyright_grant", "decision": "permit"}],
+  "message": "Can you confirm that the named offeror controls the copyright interests being offered in every entire file on the coverage list for this exact release, and that the list is complete? This is your assertion; the tool does not verify ownership or third-party contributions.",
+  "question_ids": ["copyright_grant", "provide_coverage_statement"],
+  "profile_key": "original-minimal-v23-profile",
+  "profile_version": "0.1.0",
+  "profile_entity_id": "4b1c0fc6b7b54783beff7b2e4de32707",
+  "qualification": {"kind": "claim", "id": "original-minimal-v23-authority-attestation-composition", "revision": 1}
+}

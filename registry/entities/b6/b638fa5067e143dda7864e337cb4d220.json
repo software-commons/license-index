@@ -1,0 +1,23 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "crosswalks": [],
+  "id": "b638fa5067e143dda7864e337cb4d220",
+  "identity_claim": {
+    "id": "original-private-v2-internal-package-profile-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "edition": "original-private-v2-0.1.0",
+    "provenance": "sha256:9c303b9bb25b166d68e2442cc3995792dcac4232dd19f268b2803fa11ba2ffe6",
+    "representation": "controlled-git-source-candidate",
+    "revision": "9c303b9bb25b166d68e2442cc3995792dcac4232dd19f268b2803fa11ba2ffe6"
+  },
+  "kind": "composition-profile",
+  "name": "original-private-v2-internal-package-profile",
+  "profile_key": "original-private-v2-internal-package-profile",
+  "relations": [],
+  "state": "active"
+}

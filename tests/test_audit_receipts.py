@@ -175,6 +175,54 @@ class ReceiptAuditTests(unittest.TestCase):
         self.assertEqual(report["unverified_dependency_findings"], [])
         self.assertNotIn("Rationale", json.dumps(report))
 
+    def test_structured_claim_id_and_sha256_alias_is_bound_to_exact_claim(self):
+        messages = self.use_structured_assessments()
+        row = messages[0]["claims"][0]
+        row["id"] = CLAIM["id"]
+        row["sha256"] = row.pop("claim_sha256")
+        self.write_final_assessment(self.first, messages[0])
+        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
+        row["id"] = "other-claim"
+        self.write_final_assessment(self.first, messages[0])
+        with self.assertRaisesRegex(DataError, "recorded claim identity"):
+            audit_receipts(self.registry, [self.first, self.second])
+        row.pop("id")
+        self.write_final_assessment(self.first, messages[0])
+        with self.assertRaisesRegex(DataError, "alternate digest requires"):
+            audit_receipts(self.registry, [self.first, self.second])
+        row["id"] = CLAIM["id"]
+        row["claim_sha256"] = "b" * 64
+        self.write_final_assessment(self.first, messages[0])
+        with self.assertRaisesRegex(DataError, "conflicting digests"):
+            audit_receipts(self.registry, [self.first, self.second])
+
+    def test_matches_native_challenge_and_requires_exact_types_and_complete_duplicates(self):
+        _, message = self.use_structured_assessments()
+        challenge = self.registry["claims"][0]["recorded_reviews"][1]["challenge"]
+        native = message["claims"][0]
+        flat = {field: native.pop(field) for field in ("challenge_method", "challenge_result")}
+
+        def check(fields):
+            candidate = deepcopy(message)
+            candidate["claims"][0].update(fields)
+            self.write_final_assessment(self.second, candidate)
+            return audit_receipts(self.registry, [self.first, self.second])["claims"]
+
+        nested = {"challenge": challenge}
+        for fields in (flat, nested, {**nested, **flat}):
+            with self.subTest(valid=fields):
+                self.assertEqual(check(fields), [CLAIM])
+        invalid = [{}, {"challenge": None, **flat}, {"challenge": []},
+                   {"challenge": {"method": challenge["method"], "results": challenge["results"]}}]
+        for field, value in (("method", "Changed"), ("results", "Changed"), ("targeted", False),
+                             ("targeted", 1), ("targeted", 1.0), ("other", True)):
+            invalid.append({"challenge": {**challenge, field: value}})
+        for field, value in flat.items():
+            invalid.extend(({field: value}, {**nested, field: value}, {**nested, **flat, field: "Changed"}))
+        for fields in invalid:
+            with self.subTest(invalid=fields), self.assertRaisesRegex(DataError, "challenge method or results"):
+                check(fields)
+
     def test_preserves_archived_batched_assessments_with_claim_level_checks(self):
         legacy = {"claim_sha256": CLAIM_DIGEST, "conclusion": "supported", "reasoning": "Claim reasoning.",
                   "limitations": ["Exact edition only."], "challenge_method": "Compare editions.",
@@ -446,14 +494,24 @@ class ReceiptAuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, expected):
                     audit_receipts(self.registry, [self.first, self.second])
 
-    def test_rejects_self_consistent_tool_results_without_the_exact_cited_span(self):
+    def test_full_source_bytes_verify_unrequested_exact_cited_span(self):
         different_range = {"start": 0, "end": 8, "sha256": sha256(b"Publishe").hexdigest()}
-        for ranges in ([], [different_range]):
-            with self.subTest(ranges=ranges):
-                self.use_byte_receipt(observation_changes={"ranges": ranges})
-                with self.assertRaisesRegex(DataError, "lacks the exact SCES dependency citation range"):
-                    audit_receipts(self.registry, [self.first, self.second])
+        for mode in ("full", "full-utf8", "full-base64"):
+            for ranges in (([], [different_range]) if mode == "full" else ([],)):
+                with self.subTest(mode=mode, ranges=ranges):
+                    self.use_byte_receipt(mode=mode, observation_changes={"ranges": ranges})
+                    self.assertEqual(audit_receipts(self.registry, [self.first, self.second])
+                                     ["claims"], [CLAIM])
+        self.use_byte_receipt(observation_changes={"ranges": []})
+        dependency = self.registry["claims"][0]["recorded_dependencies"][0]
+        dependency["citation"]["sha256"] = "c" * 64
+        with self.assertRaisesRegex(DataError, "citation range digest differs from retained bytes"):
+            audit_receipts(self.registry, [self.first, self.second])
+        dependency["citation"].update(sha256=sha256(b"Publisher").hexdigest(), end=999)
+        with self.assertRaisesRegex(DataError, "invalid SCES dependency citation range"):
+            audit_receipts(self.registry, [self.first, self.second])
 
+    def test_rejects_mismatched_dependency_and_retains_locator_only_route(self):
         receipt = self.use_byte_receipt()
         with patch.dict(receipt, {"dependency": {**receipt["dependency"], "revision": 2}}):
             with self.assertRaisesRegex(DataError, "expected one exact SCES dependency"):

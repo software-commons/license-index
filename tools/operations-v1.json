@@ -1,0 +1,133 @@
+{
+  "edition": "1.0.0",
+  "operations": {
+    "lookup": {
+      "kind": "get",
+      "explanation": "Return the exact selected identity and its recorded states. A null cell is unresolved. Open its evidence and scoped findings before applying it.",
+      "evidence": [
+        "index:operations"
+      ]
+    },
+    "search": {
+      "kind": "search",
+      "explanation": "Match literal identifier and label substrings, including ambiguous matches. A crosswalk is a discovery aid, with no finding of legal equivalence.",
+      "evidence": [
+        "index:operations"
+      ]
+    },
+    "classify": {
+      "kind": "rule",
+      "explanation": "Test the selected entity kind and catalog lifecycle. Lifecycle is the Index's classification, with no statement about the legal effect of existing grants.",
+      "evidence": [
+        "index:operations"
+      ],
+      "inputs": {
+        "kind": "string",
+        "lifecycle": "string"
+      },
+      "output": "boolean",
+      "expression": {
+        "all": [
+          {
+            "eq": [
+              {
+                "field": "kind"
+              },
+              {
+                "input": "kind"
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "field": "lifecycle"
+              },
+              {
+                "input": "lifecycle"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "filter": {
+      "kind": "filter",
+      "explanation": "List all identities in the requested kind and lifecycle, recording each nonmatch separately.",
+      "evidence": [
+        "index:operations"
+      ],
+      "inputs": {
+        "kind": "string",
+        "lifecycle": "string"
+      },
+      "expression": {
+        "all": [
+          {
+            "eq": [
+              {
+                "field": "kind"
+              },
+              {
+                "input": "kind"
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "field": "lifecycle"
+              },
+              {
+                "input": "lifecycle"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "compare": {
+      "kind": "compare",
+      "explanation": "Compare identity metadata, coverage and normalized states. Equality of state labels alone cannot establish identical scope, conditions, wording or compatibility.",
+      "evidence": [
+        "index:operations"
+      ],
+      "fields": [
+        "kind",
+        "lifecycle",
+        "edition",
+        "assessed",
+        "openQuestions"
+      ]
+    },
+    "exception-base": {
+      "kind": "traverse",
+      "explanation": "Follow documented exception-for relations only. A missing edge supplies no conclusion about another combination.",
+      "evidence": [
+        "index:operations"
+      ],
+      "relation": "exception-for"
+    },
+    "has-assessment": {
+      "kind": "rule",
+      "explanation": "Test whether an assessment was recorded for a question, including explicitly unresolved findings. This measures coverage only.",
+      "evidence": [
+        "index:operations"
+      ],
+      "inputs": {
+        "attribute": "string"
+      },
+      "output": "boolean",
+      "expression": {
+        "contains": [
+          {
+            "field": "assessed"
+          },
+          {
+            "input": "attribute"
+          }
+        ]
+      }
+    }
+  }
+}

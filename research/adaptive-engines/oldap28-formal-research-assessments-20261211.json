@@ -1,0 +1,128 @@
+{
+  "phase": "research",
+  "claims": [
+    {
+      "id": "oldap-2-8-use-software-normalized-attribute",
+      "claim_sha256": "e6c43a8124c4b5d9d69523e306d98c4e0c85edc5b4986d834bbbbaa00484aacd",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "oldap-2-8-use-software-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The commit-pinned OpenLDAP publisher file identifies the Foundation and version 2.8, dated 17 August 2003. The complete 2,214-byte UTF-8 body matched SHA-256 310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569 and the frozen legal text. Bytes [59,235) matched cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda and expressly permit use of covered Software. The proviso introduces three conditions whose operative language all requires redistribution. Ordinary use without redistribution triggers none of those conditions. The later revision paragraph also expressly permits use under this revision. The promotional-name restriction applies to separate conduct and does not contradict ordinary-use permission. Direct inspection event 53eaf147431f414baf1b301faf2ff28e, 2026-12-11T06:53:27Z, HTTP 200. https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE"
+        }
+      ],
+      "reasoning": "For “Should recipients be allowed to run and use the software?”, mapping v1 reproduces `permission` and `permit` for `ordinary-use` of software and associated documentation governed by this edition. The SCES-1.0 policy manifest matched adoption digest 14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce and the CI caller pinned ab26f278422772f2d9e5d4dd016407d14372a710. At 95f23b8a8 the read-only generator replay reproduced the frozen method, all five claim records and all five dependency records byte for byte using their CRLF serialization. LF serialization produced different hashes. The method SHA-256 is 4b2e17ca1657e3855df76988b143b733ac3bb9733ecf405f28e591ce49813088.",
+      "limitations": [
+        "A work-specific governing notice and licensing authority remain unverified.",
+        "These are research findings. Independent review and publication qualification remain outstanding. The pinned validator was started and had returned no result at reporting time."
+      ]
+    },
+    {
+      "id": "oldap-2-8-modify-software-normalized-attribute",
+      "claim_sha256": "c466655249fdeff7196f6f343c9fb355e2ad3e9ad162077ed40217afd5a7abc5",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "oldap-2-8-modify-software-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The same direct acquisition verified the Foundation's 2.8 publisher text and the digest of [59,235). The phrase “with or without modification” qualifies both use and redistribution. Reading it as permission only to distribute an already modified copy would leave out modified use, which the sentence also permits. Making a modified copy for use is a bounded inference from that grant. All three numbered conditions turn on redistribution, and the full text supplies no conflicting restriction on making that copy."
+        }
+      ],
+      "reasoning": "For “Should recipients be allowed to change the software?”, mapping v1 reproduces `permission` and `permit` for `modify-covered-software` under version 2.8. The rule uses the opening grant and the exact covered-software-reuse premise at revision 2. If a recipient later distributes the modified copy, the conditions for the form distributed apply.",
+      "limitations": [
+        "The inference covers making a modified copy of the covered software and associated documentation within the grant. Other materials and activities require their own authority.",
+        "A work-specific governing notice and licensing authority remain unverified."
+      ]
+    },
+    {
+      "id": "oldap-2-8-redistribute-source-normalized-attribute",
+      "claim_sha256": "ac13fa0c0500a62b50bc0d5f947a7d0c1879aefc39bdfb476d8a8cebabf7273c",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "oldap-2-8-redistribute-source-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The authenticated 2.8 publisher text and frozen source match. Bytes [59,622) matched 28cc923a9f83131ee2d21ddbc003c8a9556bb5e7ec9e5edc38a634928afba66d and contain the grant and all three numbered conditions. Condition 1 requires retention of copyright statements and notices for source-form redistribution. Condition 3 requires a verbatim license copy for every redistribution. Retaining notices alone therefore leaves a condition unmet. Condition 2 concerns binaries. The separate promotional-name restriction remains applicable to promotional conduct and does not contradict the scoped source-form permission."
+        }
+      ],
+      "reasoning": "For “Should recipients be allowed to share source code?”, mapping v1 reproduces `permission` and `conditional` for `redistribute-source` of covered Software under version 2.8. The opening grant supplies permission and conditions 1 and 3 qualify its exercise in source form.",
+      "limitations": [
+        "The source-form conditions apply to covered software and associated documentation redistributed in source form. A work-specific governing notice and licensing authority remain unverified."
+      ]
+    },
+    {
+      "id": "oldap-2-8-share-modifications-normalized-attribute",
+      "claim_sha256": "df608d2f2d472f7c198753d3538902fa492a7ddc54aeb89375b16257d59506db",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "oldap-2-8-share-modifications-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The authenticated 2.8 publisher text and recomputed [59,622) digest match the binding. The opening grant expressly covers redistribution with modification. Condition 1 requires source notice retention. Condition 2 requires applicable copyright statements and notices, the conditions list, and the disclaimer in accompanying documentation or other supplied materials for binaries. Condition 3 requires a verbatim license copy in either case. Testing a modified binary against the source rule alone leaves the binary duties unaddressed. The remainder of the license contains no conflicting term for redistribution with modification within this scope. Promotional use of names remains separately restricted."
+        }
+      ],
+      "reasoning": "For “Should recipients be allowed to share their changed versions?”, mapping v1 reproduces `permission` and `conditional` for `redistribute-modified-covered-software` under version 2.8. Redistribution triggers the form-specific conditions. Making a private modification does not trigger them.",
+      "limitations": [
+        "The result covers redistribution of modified covered Software. Coverage of added third-party material and authority for any particular work remain unverified."
+      ]
+    },
+    {
+      "id": "oldap-2-8-preserve-copyright-notice-normalized-attribute",
+      "claim_sha256": "e60f41197057352f3d58737a38cecc5ea256a2cece82c51337f2e63357b09b68",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "id": "oldap-2-8-preserve-copyright-notice-normalized-attribute-publisher",
+          "outcome": "supports",
+          "checks": {
+            "authenticity": "pass",
+            "integrity": "pass",
+            "relevance": "pass",
+            "interpretation": "pass",
+            "applicability": "pass",
+            "contradiction": "pass"
+          },
+          "reasoning": "The authenticated 2.8 publisher text and recomputed [319,622) digest 37abe04e0b982a90bffb5b7fa851ad74274ceac2df4eafd682aff5679af04e09 bind conditions 2 and 3. On binary redistribution, condition 2 requires reproducing applicable copyright statements and notices, the conditions list, and the disclaimer in supplied documentation and/or other materials. Condition 3 also requires the verbatim license. Merely naming the authors would leave these duties unmet. The later written-permission requirement for using author or copyright-holder names in advertising or promotion has a different trigger and is compatible with reproducing notices."
+        }
+      ],
+      "reasoning": "For “Should people keep existing copyright notices when they share the software?”, mapping v1 reproduces `notice-obligation` and `conditional` for `redistribute-binaries` of covered Software under version 2.8. The duty is mandatory when its binary redistribution trigger is met. Permission to redistribute comes from the opening grant.",
+      "limitations": [
+        "The question's general sharing language exceeds this claim's binary scope. Source-form retention is addressed separately by condition 1.",
+        "The applicable notices and licensing authority for a particular work remain unverified."
+      ]
+    }
+  ]
+}

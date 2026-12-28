@@ -1,0 +1,60 @@
+{
+  "completed": "2026-12-15T03:25:23Z",
+  "execution": "01a277b0-351a-7c40-bed2-924896fd8529",
+  "negative_search": {
+    "commercial_revenue_threshold": [
+      "revenue",
+      "turnover",
+      "income",
+      "threshold",
+      "gross receipts",
+      "sales volume",
+      "fee",
+      "charge",
+      "price"
+    ],
+    "governing_law": [
+      "governing law",
+      "choice of law",
+      "jurisdiction",
+      "forum",
+      "venue",
+      "local law",
+      "applicable law"
+    ]
+  },
+  "policy": {
+    "bundle_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+    "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+    "revision": "SCES-1.0"
+  },
+  "qualification": "Research only; separate independent review and publication gate required.",
+  "rule": "Read the complete operative text of each exact publisher edition. Search the entire text for direct and synonymous expressions. An explicit_absence mapping means only that the edition omits the named express provision, with actual work adoption and optional additions left unproved. It does not assert absence of legal rights, obligations, or effects.",
+  "schema": "software-commons/full-profile-express-absence-method-v1",
+  "source_inspection": [
+    {
+      "prior_exact_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "scope": "complete displayed OSI documentary notice, lines 11-18",
+      "url": "https://opensource.org/license/bsd-2-clause",
+      "web_open": "turn74view0"
+    },
+    {
+      "prior_exact_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "scope": "complete displayed OSI documentary notice, lines 13-21",
+      "url": "https://opensource.org/license/bsd-3-clause",
+      "web_open": "turn74view1"
+    },
+    {
+      "local_exact_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "scope": "complete 585-line publisher text",
+      "url": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+      "web_opens": [
+        "turn76view0",
+        "turn77view0",
+        "turn77view1"
+      ]
+    }
+  ],
+  "started": "2026-12-15T03:12:46Z",
+  "status": "unselected-research"
+}

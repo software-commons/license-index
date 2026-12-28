@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-liability-limit-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-liability-limit-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The publisher's own versioned HTTPS form supplies the operative No Liability language. The whole-body fingerprint, frozen claim hash, and citation digest for bytes [2026,3130) matched on recomputation. No Liability and Definitions support the stated damages exclusion for the named parties and for software actually offered under this edition."
+    }
+  ],
+  "challenge": {
+    "method": "Check the scope of the opening law qualifier and test a third-party claim, damages unrelated to the terms or software, and a jurisdiction that disallows the exclusion.",
+    "results": "The text addresses the licensor's liability to the recipient for damages arising from the terms or the use or nature of the software. Its reference to any kind of legal claim leaves those party and damages limits in place. The exclusion reaches only as far as the law allows.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-liability-limit",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "9c6d0aa4fbc61e0556a5364e9774189a7039d3aec6b605bc611a57b57952d727",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-liability-limit-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The conclusion concerns the form's stated exclusion. Work-specific adoption and the availability of any remedy under applicable law remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen claim preserves the damages nexus, the licensor and recipient roles, and the qualification imposed by applicable law.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "4c7af90f24304185a936d8ed24a96bb3",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "use_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "share_modifications",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "permit"
+    },
+    {
+      "attribute": "copyright_grant",
+      "decision": "permit"
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "decision": "require"
+    },
+    {
+      "attribute": "provide_license_text_with_copies",
+      "decision": "require"
+    },
+    {
+      "attribute": "mark_changes",
+      "decision": "require"
+    },
+    {
+      "attribute": "pass_on_original_offer_notice",
+      "decision": "require"
+    },
+    {
+      "attribute": "hosted_service_use",
+      "decision": "permit"
+    }
+  ],
+  "id": "original-noncommercial-v1-grant",
+  "order": 7,
+  "qualifications": {
+    "composition": {
+      "id": "original-noncommercial-v1-grant-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-noncommercial-v1-grant-use-software-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-commercial-use-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-commercial-redistribution-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-modify-software-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-share-modifications-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-redistribute-source-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-redistribute-binary-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-copyright-grant-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-provide-coverage-statement-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-provide-license-text-with-copies-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-mark-changes-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-pass-on-original-offer-notice-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-noncommercial-v1-grant-hosted-service-use-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-noncommercial-v1-grant-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [
+    "original-noncommercial-v1-risk",
+    "original-noncommercial-v1-coverage"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "7b12715e6bc1dbc3fff4ae131af24849e8bebc44",
+    "frozen_id": "grant",
+    "path": "grant.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "The offeror named in the coverage statement offers the copyright permissions below for the release identified there. List only entire files in which the offeror currently holds all copyright, including any rights acquired from others. A file with any copyright held by someone else is ineligible in its entirety. Covered material means the contents of the eligible files listed for this release, including portions retained in modified versions. Unlisted files and later additions are outside the offer. Each recipient receives this offer directly from the offeror.\n\nAll of the following permissions are limited to noncommercial purposes. Within that limit, you may run, copy and modify the covered material, operate it as a service for others, and distribute it in whole or in part, unchanged or modified, in source or compiled form. The offeror charges no license fee. This offer grants no patent rights and gives no permission to use names or marks for promotion.\n\nYou must not exercise a permission for a commercial purpose. You must not distribute covered material as part of a commercial product, including in a bundle sold for one price. Use the following tests for each activity, even when it also has a noncommercial aim. Any one of them makes the purpose commercial under this offer.\n\n1. The activity operates or supports a business, promotes sales or seeks paying customers. A business here is an operation that offers or prepares to offer goods or services for payment or barter, even once and even before earning revenue. Its internal administration, development, testing and free sales demonstrations count. A separate charitable or educational activity with no such aim does not count just because the same organization also runs a business.\n2. You, someone acting for you or a person commissioning the activity requests or receives money, goods or services in exchange for access, copies, support or work done with or on the covered material. A request counts even if unpaid. This includes charges to recover costs, paid work for a client and sponsorship in exchange for an agreed deliverable or promotion.\n3. You use the covered material to earn advertising revenue or to build, deliver or operate a product or service offered for payment or barter.\n\nFor these tests, regular pay to employees for internal work and reimbursement of actual staff or volunteer expenses are not charges for that work. Donations or grants requiring no goods, services or promotion in return do not count as payment. Routine reports about spending alone are not services in return. Buying ordinary infrastructure, internet access or payment processing from an independent supplier does not itself make your activity commercial. Assess each person separately. Paying an independent contractor to work on covered material does not by itself make the buyer's commissioning or later use commercial. The contractor's paid work remains outside this offer and needs separate permission. These exclusions do not override any other applicable test or authorize a supplier to use covered material commercially.\n\nThese limits follow covered portions into combined, split or renamed files. They do not apply to independent code, separately supplied dependencies or outputs that contain no covered material. You may sell an independent work that merely interoperates with covered material without needing permission under this offer for the independent work itself. This does not authorize commercial use of covered material in developing, testing, producing or delivering that work. The limits still govern your own use and distribution of the covered portions, including in a paid bundle.\n\nGiving another person a copy of any covered portion counts as distribution, including delivery between people in the same organization, downloads, extracts and compiled copies. Remote access without receiving a copy is not distribution. Making a private server copy without transferring it is not distribution. Supplying covered client code or a deployment copy to another person is distribution. With every copy you distribute, include this license and the original coverage statement in the copy or in readable documentation delivered with it. A link alone is insufficient.\n\nFor every distribution, identify in those materials the original listed files supplying the portions you distribute. Keep earlier change notices and separate-terms disclosures for those portions, even if you pass them on unchanged. If you changed a portion, describe your edits. Treat edits to source content, including formatting edits, as changes. Extraction without edits, moving, renaming and compilation alone are not changes. For generated or compiled copies, describe edits to the covered input and edits to the covered output itself. These records must distinguish changed portions from the original release.\n\nBefore distributing material added to or modifying a covered portion, make sure you have authority to distribute those additions or modifications. In the accompanying materials identify which terms, if any, recipients receive for them. If no permission is offered for an addition or modification, say so. Recipients must obtain whatever separate rights they need for additions and modifications. These duties about additions do not extend to independent works merely distributed alongside the covered portions.\n",
+  "text_sha256": "e67c918f6b599973c5a31af039e100869a171a5a427941162fa3ba63d881b5c7",
+  "variables": [],
+  "version": "0.1.0"
+}

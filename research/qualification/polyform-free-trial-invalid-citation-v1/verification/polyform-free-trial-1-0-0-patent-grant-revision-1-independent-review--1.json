@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "fail",
+        "authenticity": "pass",
+        "contradiction": "fail",
+        "integrity": "pass",
+        "interpretation": "fail",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "The publisher's exact 1.0.0 HTTPS form supplies the operative Patent License and Patent Defense clauses. The whole-body fingerprint, frozen claim hash, and citation digest for bytes [94,3130) matched on recomputation. The text establishes the grant and both patent-defense triggers, but its patent-only use reading leaves the frozen evaluation condition unresolved. The edition and material match. Applicability fails at the asserted activity boundary, and the contrary reading remains unresolved."
+    }
+  ],
+  "challenge": {
+    "method": "Test use after 32 consecutive calendar days that would infringe a licensable patent claim but would require no copyright permission. Compare Patent License and the definition of Use with Free Trial, Acceptance, and Violations. Test written allegations by the recipient and by the recipient's company separately.",
+    "results": "The definition of Use reaches acts requiring a patent license, but the Patent License clause lacks the copyright clauses' permitted-purpose wording. Free Trial identifies a permitted purpose. Acceptance and Violations leave open whether the patent grant itself covers the patent-only act outside evaluation. Patent Defense clearly ends the recipient's patent license immediately for their own written allegation and limits the company-allegation consequence to work on behalf of that company.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-patent-grant",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "75ec7b4c61d5c6b76e1ce14214d5220ab97697a9fe75b969beb161ab75b64592",
+  "conclusion": "inconclusive",
+  "id": "polyform-free-trial-1-0-0-patent-grant-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The text identifies a licensor grant for claims it can license or later becomes able to license that use would infringe. The shared patent question asks about contributors' patents on their contributions.",
+    "Coverage of any particular patent, adoption by a particular work, and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The grant and termination language in the frozen statement track the form. The exact claim also makes evaluation mandatory for use requiring a license under the form. The patent-only case prevents support for that condition as written.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}

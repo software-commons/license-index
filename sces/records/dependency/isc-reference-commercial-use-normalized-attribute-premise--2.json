@@ -1,0 +1,16 @@
+{
+  "kind": "dependency",
+  "id": "isc-reference-commercial-use-normalized-attribute-premise",
+  "revision": 2,
+  "claim": {
+    "kind": "claim",
+    "id": "isc-reference-commercial-use-normalized-attribute",
+    "revision": 2
+  },
+  "basis": {
+    "kind": "claim",
+    "id": "isc-reference-software-grant",
+    "revision": 1
+  },
+  "relation": "premise"
+}

@@ -1,0 +1,1086 @@
+{
+  "status": "provisional-source-group-research-input-not-qualified",
+  "source_commit": "47e10fbcc",
+  "family": "CDDL 1.0 and 1.1 exact publisher editions",
+  "candidate_count": 18,
+  "groups": [
+    {
+      "source": "source:cddl-1-0-oracle-governing-text@1",
+      "candidate_count": 9,
+      "entity_count": 1,
+      "attributes": {
+        "liability_limit": 1,
+        "mark_changes": 1,
+        "patent_grant": 2,
+        "preserve_copyright_notice": 1,
+        "redistribute_binary": 1,
+        "source_disclosure": 1,
+        "termination_for_breach": 1,
+        "warranty_disclaimer": 1
+      },
+      "candidates": [
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "liability_limit",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-specified-damages-limit",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "assess-liability-for-specified-damages",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "covered-software",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "The claim concerns the listed parties and categories of damages in section 7."
+          ],
+          "limitations": [
+            "Enforceability for particular parties and facts depends on applicable law."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-specified-damages-limit-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 7. up to heading 8. bytes [13769,14762), SHA-256 c4ecfc9edc715edc258c508ac769576a407cc47b102e4a8afa795c378123a98f",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "mark_changes",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-modification-notices",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "prepare-covered-modifications",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "modifications-and-existing-covered-software-notices",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "The material comes within the license's definitions of Modifications or Covered Software, as applicable."
+          ],
+          "limitations": [
+            "Keeping a trademark notice and receiving rights to use the trademark are distinct questions."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-modification-notices-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.3. up to heading 3.4. bytes [7219,7610), SHA-256 217716542d0f646bab92d5228a38d6c04d58cb49f51eff4094ce9339278b3924",
+                "modality": "required"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "patent_grant",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-contributor-patent-grant",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "exercise-contributor-patent-rights",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "contributor-modifications-and-contributor-version",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "The scope is the Contributor grant and compliance with section 3.1. The grant is subject to third-party intellectual-property claims."
+          ],
+          "limitations": [
+            "The combination exclusion for other software has an exception for combinations as part of the Contributor Version."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-contributor-patent-grant-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 1.11. up to heading 3. bytes [2026,6216), SHA-256 f68983338201d2b715b3d231d6489e1ee327c4eb83df966765c3079e5cc07dfa",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "patent_grant",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-initial-developer-patent-grant",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "exercise-initial-developer-patent-rights",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "initial-developer-original-software",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "The asserted Patent Claims and activity fall within the Initial Developer clause, and section 3.1 is satisfied.",
+            "The grant remains subject to third-party intellectual-property claims."
+          ],
+          "limitations": [
+            "The separate Contributor patent grant and patent-related termination conditions require their own analysis."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-initial-developer-patent-grant-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 2.1. up to heading 2.2. bytes [3021,4380), SHA-256 9cf231727926f2ed269b71ea8b0e10585f934e3323a19dfd2a9af7a14bd027e5",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "preserve_copyright_notice",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-modification-notices",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "prepare-covered-modifications",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "modifications-and-existing-covered-software-notices",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "The material comes within the license's definitions of Modifications or Covered Software, as applicable."
+          ],
+          "limitations": [
+            "Keeping a trademark notice and receiving rights to use the trademark are distinct questions."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-modification-notices-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.3. up to heading 3.4. bytes [7219,7610), SHA-256 217716542d0f646bab92d5228a38d6c04d58cb49f51eff4094ce9339278b3924",
+                "modality": "required"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "redistribute_binary",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-different-executable-terms",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "distribute-executable-under-different-terms",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "covered-software-in-executable-form",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "The material is Covered Software distributed in Executable form. All applicable CDDL conditions remain in force."
+          ],
+          "limitations": [
+            "Section 3.1 separately sets the covered-source availability, copy and recipient-information duties."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-different-executable-terms-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.5. up to heading 3.6. bytes [8471,9397), SHA-256 18acdcfdd80e3ac0f8f268f51b81943c2840e90028e240bba8cfe78a8e32b27e",
+                "modality": "permitted"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "source_disclosure",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-executable-source",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "distribute-or-make-executable-available",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "covered-software-in-executable-form",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "You distribute or otherwise make Covered Software available in Executable form."
+          ],
+          "limitations": [
+            "The claim covers Covered Software. The adequacy of a particular access method depends on the circumstances."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-executable-source-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.1. up to heading 3.2. bytes [6252,6909), SHA-256 fbcd648951cd1d3deaafa9e64b3b4dae911a4d53c8713194e78675a84797406d",
+                "modality": "required"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "termination_for_breach",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-noncompliance-termination",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "fail-to-cure-known-noncompliance",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "license-and-granted-rights",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "There is a breach, the recipient becomes aware of it, and it remains uncured within the stated period."
+          ],
+          "limitations": [
+            "The notice-based patent assertion rule and survival of qualifying prior end-user licenses have separate provisions."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-noncompliance-termination-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 6.1. up to heading 6.2. bytes [12134,12455), SHA-256 9cf557ec24d8b1570bd78304a9eabd5c8ddd9ca2a093ef4241be1dcc22ba8851",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+          "attribute": "warranty_disclaimer",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-0-as-is-warranty",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-0-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "use-covered-software-under-the-license",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-0",
+            "material": "covered-software",
+            "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+          },
+          "conditions": [
+            "Use of Covered Software is governed by section 5."
+          ],
+          "limitations": [
+            "Optional distributor undertakings and the effect of applicable law require separate assessment."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-0-as-is-warranty-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-0-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 5. up to heading 6. bytes [11353,12111), SHA-256 b04e338a8a044b61a59fd5d783dd4086b15cf368418d99f4b452111d8c957dd9",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL",
+              "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        }
+      ]
+    },
+    {
+      "source": "source:cddl-1-1-oracle-governing-text@1",
+      "candidate_count": 9,
+      "entity_count": 1,
+      "attributes": {
+        "liability_limit": 1,
+        "mark_changes": 1,
+        "patent_grant": 2,
+        "preserve_copyright_notice": 1,
+        "redistribute_binary": 1,
+        "source_disclosure": 1,
+        "termination_for_breach": 1,
+        "warranty_disclaimer": 1
+      },
+      "candidates": [
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "liability_limit",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-specified-damages-limit",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "assess-liability-for-specified-damages",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "covered-software",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "The claim concerns the listed parties and categories of damages in section 7."
+          ],
+          "limitations": [
+            "Enforceability for particular parties and facts depends on applicable law."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-specified-damages-limit-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 7. up to heading 8. bytes [14250,15270), SHA-256 aefa85e99a23a6ef99aeb78f614f11351410bf98062aaac293ed17cf0c17490d",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "mark_changes",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-modification-notices",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "prepare-covered-modifications",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "modifications-and-existing-covered-software-notices",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "The material comes within the license's definitions of Modifications or Covered Software, as applicable."
+          ],
+          "limitations": [
+            "Keeping a trademark notice and receiving rights to use the trademark are distinct questions."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-modification-notices-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.3. up to heading 3.4. bytes [7076,7471), SHA-256 d2d06b290d31ac1cdd0da6b827017529be33cb0b3e5d1b880cf2736eb930b57d",
+                "modality": "required"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "patent_grant",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-contributor-patent-grant",
+            "revision": 2
+          },
+          "prior_status": "needs_narrowing",
+          "triage_route": "interpretation-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "exercise-contributor-patent-rights",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "contributor-modifications-and-contributor-version",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "The scope is the Contributor grant and compliance with section 3.1. The grant is subject to third-party intellectual-property claims."
+          ],
+          "limitations": [
+            "The combination exclusion for other software has an exception for combinations as part of the Contributor Version."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-contributor-patent-grant-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 1.11. up to heading 3. bytes [1881,6067), SHA-256 6506d89a8f3f1606993220c9df48643512e87727602146df2ec154262e9645a4",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "patent_grant",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-initial-developer-patent-grant",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "exercise-initial-developer-patent-rights",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "initial-developer-original-software",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "The asserted Patent Claims and activity fall within the Initial Developer clause, and section 3.1 is satisfied.",
+            "The grant remains subject to third-party intellectual-property claims."
+          ],
+          "limitations": [
+            "The separate Contributor patent grant and patent-related termination conditions require their own analysis."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-initial-developer-patent-grant-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 2.1. up to heading 2.2. bytes [2865,4216), SHA-256 1d884eb78460e68cbf321b257f526203d00157554b06d38c0b820ff4fa08d24f",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "preserve_copyright_notice",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-modification-notices",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "prepare-covered-modifications",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "modifications-and-existing-covered-software-notices",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "The material comes within the license's definitions of Modifications or Covered Software, as applicable."
+          ],
+          "limitations": [
+            "Keeping a trademark notice and receiving rights to use the trademark are distinct questions."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-modification-notices-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.3. up to heading 3.4. bytes [7076,7471), SHA-256 d2d06b290d31ac1cdd0da6b827017529be33cb0b3e5d1b880cf2736eb930b57d",
+                "modality": "required"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "redistribute_binary",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-different-executable-terms",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "distribute-executable-under-different-terms",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "covered-software-in-executable-form",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "The material is Covered Software distributed in Executable form. All applicable CDDL conditions remain in force."
+          ],
+          "limitations": [
+            "Section 3.1 separately sets the covered-source availability, copy and recipient-information duties."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-different-executable-terms-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.5. up to heading 3.6. bytes [8358,9314), SHA-256 711b57819dcf3b882b0b5c12b3cb100bb9ed62b23e8a2a2e729653a984c12dc3",
+                "modality": "permitted"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "source_disclosure",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-executable-source",
+            "revision": 2
+          },
+          "prior_status": "independent_semantic_support_only",
+          "triage_route": "formal-mapping-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "distribute-or-make-executable-available",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "covered-software-in-executable-form",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "You distribute or otherwise make Covered Software available in Executable form."
+          ],
+          "limitations": [
+            "The claim covers Covered Software. The adequacy of a particular access method depends on the circumstances."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-executable-source-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 3.1. up to heading 3.2. bytes [6097,6770), SHA-256 661db7193d63135bde2861e20412b0fd6977151c472597e6381ca9bc83e987ee",
+                "modality": "required"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "termination_for_breach",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-noncompliance-termination",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "fail-to-cure-known-noncompliance",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "license-and-granted-rights",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "There is a breach, the recipient becomes aware of it, and it remains uncured within the stated period."
+          ],
+          "limitations": [
+            "The notice-based patent assertion rule and survival of qualifying prior end-user licenses have separate provisions."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-noncompliance-termination-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 6.1. up to heading 6.2. bytes [12068,12397), SHA-256 cb0f173803bb52af99fbbdf4a46987d122f78a41dd241ef3c8d570d35bddefba",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        },
+        {
+          "entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+          "attribute": "warranty_disclaimer",
+          "proposed_option": "conditional",
+          "selected_premise": {
+            "kind": "claim",
+            "id": "cddl-1-1-as-is-warranty",
+            "revision": 2
+          },
+          "prior_status": "unreviewed_candidate",
+          "triage_route": "mapping-research-and-independent-review",
+          "source_refs": [
+            "source:cddl-1-1-oracle-governing-text@1"
+          ],
+          "scope": {
+            "activity": "use-covered-software-under-the-license",
+            "authority": "oracle-open-source",
+            "edition": "cddl-1-1",
+            "material": "covered-software",
+            "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+          },
+          "conditions": [
+            "Use of Covered Software is governed by section 5."
+          ],
+          "limitations": [
+            "Optional distributor undertakings and the effect of applicable law require separate assessment."
+          ],
+          "source_inventory": [
+            {
+              "dependency": {
+                "kind": "dependency",
+                "id": "cddl-1-1-as-is-warranty-oracle-clause",
+                "revision": 2
+              },
+              "relation": "support",
+              "basis": {
+                "id": "cddl-1-1-oracle-governing-text",
+                "kind": "source",
+                "revision": 1
+              },
+              "citation": {
+                "locator": "Publisher text from heading 5. up to heading 6. bytes [11270,12051), SHA-256 85253340eeae48ef3f33c7bdf200a44d3e1ab6282beaba3b2967612128c8390e",
+                "modality": "conditional"
+              },
+              "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+              "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+              "source_preservation_limit": "Full publisher response is used under controlled inspection."
+            }
+          ],
+          "decision": "pending-fresh-research-and-review"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "redistribute_binary",
+      "category": "distribution",
+      "complexity": 1,
+      "question": "Should recipients be allowed to share compiled software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ]
+    },
+    {
+      "id": "source_disclosure",
+      "category": "distribution",
+      "complexity": 2,
+      "question": "When recipients share compiled software, should they have to make source code available?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "activate_when": {
+        "redistribute_binary": "permit"
+      },
+      "consequences": {
+        "require": "Distributors would need a defined way to provide source code."
+      }
+    },
+    {
+      "id": "preserve_copyright_notice",
+      "category": "attribution",
+      "complexity": 1,
+      "question": "Should people keep existing copyright notices when they share the software?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ]
+    },
+    {
+      "id": "mark_changes",
+      "category": "attribution",
+      "complexity": 2,
+      "question": "Should people identify the changes they made when sharing a modified version?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ]
+    },
+    {
+      "id": "patent_grant",
+      "category": "intellectual_property",
+      "complexity": 2,
+      "question": "Should contributors expressly grant patent rights needed to use their contributions?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "permit": "An express patent grant can affect contributor rights.",
+        "explicit_absence": "Silence does not settle what patent rights might apply."
+      }
+    },
+    {
+      "id": "warranty_disclaimer",
+      "category": "warranty",
+      "complexity": 1,
+      "question": "Should the draft expressly say the software comes without warranties?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "explicit_absence": "Omitting a disclaimer can change the licensor's risk; the effect depends on law."
+      }
+    },
+    {
+      "id": "liability_limit",
+      "category": "liability",
+      "complexity": 1,
+      "question": "Should the draft expressly limit the licensor's liability for losses?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "explicit_absence": "Omitting a liability limit can change exposure; the effect depends on law."
+      }
+    },
+    {
+      "id": "termination_for_breach",
+      "category": "termination",
+      "complexity": 2,
+      "question": "Should license rights end when a recipient breaks the terms?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ]
+    }
+  ],
+  "already_selected_facts": [
+    "cddl-1-0-executable-source-normalized-attribute@1",
+    "cddl-1-1-executable-source-normalized-attribute@1"
+  ],
+  "limitations": [
+    "Edition 1.0 and 1.1 facts must remain separate.",
+    "Two patent leads per edition may overlap and require exact contributor/original-developer distinction.",
+    "No candidate is promoted by this packet."
+  ]
+}

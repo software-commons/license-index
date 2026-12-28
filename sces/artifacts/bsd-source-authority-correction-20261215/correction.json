@@ -1,0 +1,38 @@
+{
+  "schema": "software-commons/unpublished-source-role-correction-v1",
+  "recorded": "2026-12-15T05:27:53Z",
+  "trusted_base": "ebe997dd52518401df409a6530caed53d16cefa1",
+  "reason": "The exact OSI API-rendered operative BSD notices were misclassified as official documentation in unpublished source drafts. For normative terms of the exact documentary-template editions, the license text itself is the governing specification.",
+  "limits": [
+    "No particular work's adoption, copyright ownership, additional terms, or legal effect is established.",
+    "Captured bytes, locator, edition, origin, claim text, and dependency bindings are unchanged.",
+    "Both source records were introduced after the trusted base and have never been selected in a prior release.",
+    "Independent authority review is required before qualification."
+  ],
+  "sources": [
+    {
+      "source": "bsd-2-clause-osi-live-publication-20261215",
+      "revision": 1,
+      "old_role": "official-documentation",
+      "new_role": "governing",
+      "old_record_sha256": "75938fe290e57476ff84619f7759de4c3043c099f86fda0b6b6ddff35445c560",
+      "new_record_sha256": "6fb05c617347190f0b939cfac65d894887f41e77b4ae9bc3d96080f8b6759c15",
+      "captured_source_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "scope": {
+        "edition": "bsd-2-clause-documentary-notice"
+      }
+    },
+    {
+      "source": "bsd-3-clause-osi-live-publication-20261215",
+      "revision": 1,
+      "old_role": "official-documentation",
+      "new_role": "governing",
+      "old_record_sha256": "83a90be7deb927ff96e86d970379f5b8dc4ac2073ed4053569d84d088fca1987",
+      "new_record_sha256": "bd5d15da42362c29217b2d4f782106c4270d70fa173a9c1d61c502e3ce427e2e",
+      "captured_source_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "scope": {
+        "edition": "bsd-3-clause-documentary-notice"
+      }
+    }
+  ]
+}

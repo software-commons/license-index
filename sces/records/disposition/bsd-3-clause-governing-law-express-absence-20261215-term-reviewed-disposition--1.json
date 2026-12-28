@@ -1,0 +1,25 @@
+{
+  "kind": "disposition",
+  "id": "bsd-3-clause-governing-law-express-absence-20261215-term-reviewed-disposition",
+  "revision": 1,
+  "target": {
+    "kind": "claim",
+    "id": "bsd-3-clause-governing-law-express-absence-20261215-term",
+    "revision": 1
+  },
+  "evidence": "supported",
+  "verification": "independently-reviewed",
+  "finding": "none",
+  "research": {
+    "kind": "verification",
+    "id": "bsd-3-clause-governing-law-express-absence-20261215-term-research",
+    "revision": 1
+  },
+  "review": {
+    "kind": "verification",
+    "id": "bsd-3-clause-governing-law-express-absence-20261215-term-independent-review",
+    "revision": 1
+  },
+  "recorded": "2026-12-15T03:34:40Z",
+  "reason": "Complete OSI notice lines 13-21: endorsement restriction and liability theories contain no choice of a jurisdiction's governing law."
+}

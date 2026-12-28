@@ -1,0 +1,104 @@
+{
+  "candidate_count": 542,
+  "gpl_candidate": "f6c5ffa485db43d9ad2d2898bf30b86f",
+  "gpl_fact_cells": 7,
+  "mappings": [
+    {
+      "attribute": "redistribute_source",
+      "binding_sha256": "89d0d38bae900d00dbdac30353e55552a74386ae5e840702e80f8250907b4540",
+      "claim": "gnu-gpl-3-0-verbatim-source-redistribute-source-attribute-mapping",
+      "conditions_preserved": true,
+      "premise": {
+        "id": "gnu-gpl-3-0-verbatim-source-conveyance",
+        "kind": "claim",
+        "revision": 1
+      },
+      "revision": 1,
+      "scope_exact": true,
+      "state": "conditional"
+    },
+    {
+      "attribute": "share_modifications",
+      "binding_sha256": "cdce46a63810d7333ba5e682a84cb062606e753eefdf32744f2b4b6b34fd0b11",
+      "claim": "gnu-gpl-3-0-modified-source-share-modifications-attribute-mapping",
+      "conditions_preserved": true,
+      "premise": {
+        "id": "gnu-gpl-3-0-modified-source-conveyance",
+        "kind": "claim",
+        "revision": 1
+      },
+      "revision": 1,
+      "scope_exact": true,
+      "state": "conditional"
+    },
+    {
+      "attribute": "reciprocity_work",
+      "binding_sha256": "6c42f9fae356501fc452c80512a2ec11b4e98c22b624737a27fa2ae3565ab83c",
+      "claim": "gnu-gpl-3-0-modified-source-reciprocity-work-attribute-mapping",
+      "conditions_preserved": true,
+      "premise": {
+        "id": "gnu-gpl-3-0-modified-source-whole-work-license",
+        "kind": "claim",
+        "revision": 1
+      },
+      "revision": 1,
+      "scope_exact": true,
+      "state": "require"
+    },
+    {
+      "attribute": "source_disclosure",
+      "binding_sha256": "92bfa1c5174e54fb2ad18d4478cba067cd2f6e038072ca8c4d985b0b284b9273",
+      "claim": "gnu-gpl-3-0-physical-object-code-source-option-source-disclosure-attribute-mapping",
+      "conditions_preserved": true,
+      "premise": {
+        "id": "gnu-gpl-3-0-physical-object-code-source-option",
+        "kind": "claim",
+        "revision": 1
+      },
+      "revision": 2,
+      "scope_exact": true,
+      "state": "require"
+    }
+  ],
+  "projected_states": {
+    "reciprocity_work": [
+      "require"
+    ],
+    "redistribute_source": [
+      "conditional"
+    ],
+    "share_modifications": [
+      "conditional"
+    ],
+    "source_disclosure": [
+      "require"
+    ]
+  },
+  "retained_bytes_equal": true,
+  "source_adverse_cases_checked": [
+    "network interaction without copy transfer is not conveying",
+    "aggregate independent works are outside whole-work reach",
+    "section 6 has physical and other source-delivery routes",
+    "work-specific later-version election remains unproved"
+  ],
+  "source_bytes": 35149,
+  "source_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "spans": {
+    "section_4": {
+      "end": 10449,
+      "sha256": "8da7b3b7b7732acefa905469f05d9939499cc926b89021cfcc96b516afc8fb5c",
+      "start": 9828
+    },
+    "section_5": {
+      "end": 12325,
+      "sha256": "bde016e66aa44e1da903a06814e982ee0bc1e2fdd155885133f20cc30465fdd3",
+      "start": 10449
+    },
+    "section_6a": {
+      "end": 12820,
+      "sha256": "5d893e3f5c83099e25155a7798366e03b63d5201cfd3899cb2c89b153d006d84",
+      "start": 12325
+    }
+  },
+  "status": "unqualified-prospective-review-only"
+}

@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-dfc925c2-e36e-4c88-8b2c-8ae5f0ccfb4b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-copyright-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:55:41Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-copyright-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official versioned PolyForm Project URL, edition heading, and registered governing source agree. The reacquired text recomputed to the required 3,130 bytes and whole SHA-256. All nine frozen claim hashes and dependency range hashes matched. The cited clauses establish the grant and its limits for software actually offered under this form. The full text disclosed no conflicting grant."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-copyright-grant",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4a000e959ae66e90fe6f24da4640eda745b1cdf0e7ca524d223f9cc3eab06738",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-copyright-grant-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Actual adoption by any particular work and enforceability remain unverified.",
+    "The shared copyright question bundles copying, modification, and distribution. This finding concerns the frozen clause-level claim."
+  ],
+  "phase": "research",
+  "reasoning": "The licensor grants permission for acts otherwise infringing its copyright for a permitted purpose. The separate changes grant and express prohibition on distributing copies are both operative.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T06:57:56Z",
+    "execution": "01a263e2-c9be-7583-952c-8adfa5cb3440",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:55:37Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e2-c9be-7583-952c-8adfa5cb3440-publisher-receipt.jsonl",
+      "sha256": "c57494421af3b6cf78122c988915bb51f04ecbaf6e2c617661b93298a55319ff"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "mode": "prospective in-memory only",
+  "research_commit": "c87eb7f57ddfb66a5c088976d3f6bcde800b3d55",
+  "review_execution": "01a277ac-7870-7c71-9cf8-0ff31f467b0c",
+  "selected_release": "none",
+  "reviewed_supported_cells": [
+    "carry_notice_attributions",
+    "copyright_grant",
+    "liability_limit",
+    "modify_software",
+    "patent_grant",
+    "preserve_copyright_notice",
+    "provide_license_text_with_copies",
+    "source_disclosure",
+    "termination_for_breach",
+    "warranty_disclaimer"
+  ],
+  "review_failed_cells": [
+    "commercial_redistribution",
+    "redistribute_binary",
+    "redistribute_source",
+    "share_modifications"
+  ],
+  "reviewed_supported_count": 10,
+  "review_failed_count": 4,
+  "bounded_absence_candidate_count": 11,
+  "unresolved_count": 8
+}

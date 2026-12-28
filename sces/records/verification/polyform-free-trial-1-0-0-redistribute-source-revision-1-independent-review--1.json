@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-source-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-source-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The exact publisher form governs covered source copies. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [244,3130). Acceptance, immediately preceding the range, confirms the agreement condition."
+    }
+  ],
+  "challenge": {
+    "method": "Tested a covered source copy, independently authored source, and an offering with no source supplied. Checked whether Fair Use or the changes grant altered the copy restriction.",
+    "results": "A covered source copy falls within the no-copy distribution rule. The rule depends on the material being a copy of covered software and establishes no duty to supply source. Fair-use rights available under law are preserved.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-redistribute-source",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4e354621cd39275ec5112c6b77a25f712f38386a8c6c8083e31dc3a3b386c507",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-redistribute-source-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Source availability, any particular source file’s coverage, actual adoption, and enforceability remain unverified.",
+    "The shared source-sharing question requires a separate assessment."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The text prohibits distribution of copies in any format. The frozen condition confines the claim to source that is a copy of the covered software.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "fefbfb182725e702551cc4709b8b0367c3280f9badf0fd11f17e9d88f01c5da7"
+    }
+  }
+}

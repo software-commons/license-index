@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified publisher range includes the express grant in Changes and New Works License and the sections identifying permitted purposes. The general Copyright License expressly directs changes and new works to that separate grant."
+    }
+  ],
+  "challenge": {
+    "method": "Compare a change for noncommercial research with a change for an ordinary commercial product outside the enumerated permission routes.",
+    "results": "The first fits the permitted-purpose condition. The second falls outside the changes grant on the stated facts. Sharing the resulting software invokes separate terms. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-modify-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "f2909166df980ae342a27cc46572e9f393cff4fc04539f665584bad80f6e0df3",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-modify-software-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The grant concerns covered software under the exact form. Work-level adoption and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The licensor expressly grants a copyright license to make changes and new works based on covered software for any permitted purpose. That qualifier supports the conditional answer to the modification question.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}

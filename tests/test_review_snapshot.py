@@ -135,6 +135,19 @@ class CaptureTests(unittest.TestCase):
         self.assertIn(b"-before\n+after\n", diff)
         self.assertFalse((self.root / "snapshot" / "review.txt").exists())
 
+    def test_queue_capture_reads_the_distinct_queue_tree_and_patch(self):
+        queue_ref = f"refs/heads/gh-readonly-queue/main/pr-1-{self.head}"
+        (self.source / "review.txt").write_bytes(b"queue candidate\n")
+        self.git("add", "review.txt")
+        tree = self.git("write-tree")
+        queued = self.git("commit-tree", tree, "-p", self.base, "-p", self.head, "-m", "Queue merge")
+        self.git("update-ref", queue_ref, queued)
+        actual, diff = self.capture(merge=queued, queue_ref=queue_ref)
+        self.assertNotEqual(tree, self.tree)
+        self.assertEqual(actual, tree)
+        self.assertIn(b"+queue candidate\n", diff)
+        self.assertNotIn(b"+after\n", diff)
+
     def test_rejects_changed_merge_ref(self):
         with self.assertRaisesRegex(SnapshotError, "changed during capture"):
             self.capture(merge="c" * 40)
@@ -174,6 +187,18 @@ class CaptureTests(unittest.TestCase):
         merge = self.git("commit-tree", tree, "-p", self.head, "-p", head, "-m", "License merge")
         snapshot = PullSnapshot(REPOSITORY_ID, 1, self.head, head, merge)
         self.assertEqual(capture_control_paths(self.source, snapshot), ["LICENSE"])
+
+    def test_installed_validator_manifest_alone_requires_control_review(self):
+        name = "pyproject.toml"
+        (self.source / name).write_bytes(b'[project.scripts]\nlicense-data = "license_index.index:data_main"\n')
+        self.git("add", "--", name)
+        self.git("commit", "--quiet", "-m", "Change only the packaging manifest")
+        head = self.git("rev-parse", "HEAD")
+        tree = self.git("rev-parse", "HEAD^{tree}")
+        merge = self.git("commit-tree", tree, "-p", self.head, "-p", head, "-m", "Manifest merge")
+        self.assertEqual(self.git("diff", "--name-only", self.head, merge), name)
+        snapshot = PullSnapshot(REPOSITORY_ID, 1, self.head, head, merge)
+        self.assertEqual(capture_control_paths(self.source, snapshot), [name])
 
     def test_sces_attribute_only_changes_are_protected_controls(self):
         for name in ("sces/.gitattributes", "sces/records/verification/.gitattributes"):

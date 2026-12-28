@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-07832654-64c9-43a5-84ea-6bacc0880514",
+      "dependency": {
+        "id": "polyform-shield-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:11:05Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official edition and locator fingerprint match. Violations directly supports the conditional continuation and termination rule for a violation or out-of-license act. Patent Defense and Definitions establish the distinct trigger and license scope."
+    }
+  ],
+  "claim": {
+    "id": "polyform-shield-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "66e9d87ccb69678676948278445343a7f252601fab8404b1e298290f3b4746c5",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-termination-for-breach-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The finding concerns continuation under the first-written-notice clause. Work adoption, notice receipt, adequacy of corrective steps, and enforceability remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The termination question maps to conditional because the form permits the licenses to continue if both corrective requirements are met within the first-written-notice window. The separate patent-defense trigger does not change that reading.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:13:39Z",
+    "execution": "01a26427-d113-76b2-94f3-9d6b4f16ffe6",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:11:01Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a26427-d113-76b2-94f3-9d6b4f16ffe6-publisher-receipt.jsonl",
+      "sha256": "0341cf5813f96d7d22fa265cc5a9fb9294508eac8c67a65bef61656c767f32b2"
+    }
+  }
+}

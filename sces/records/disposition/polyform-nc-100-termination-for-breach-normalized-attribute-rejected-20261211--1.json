@@ -1,0 +1,25 @@
+{
+  "evidence": "refuted",
+  "finding": "disproven",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-rejected-20261211",
+  "kind": "disposition",
+  "reason": "The frozen statement says the continuation rule applies on a first written violation notice or uncovered act. Its conditions mention first written notice, but the statement still presents an uncovered act as a separate trigger. That difference changes when the cure period can begin and prevents support for this exact mapping.",
+  "recorded": "2026-12-11T07:55:21Z",
+  "research": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}

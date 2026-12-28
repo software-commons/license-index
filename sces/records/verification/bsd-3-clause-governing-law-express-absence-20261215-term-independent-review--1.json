@@ -1,0 +1,71 @@
+{
+  "kind": "verification",
+  "id": "bsd-3-clause-governing-law-express-absence-20261215-term-independent-review",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "bsd-3-clause-governing-law-express-absence-20261215-term",
+    "revision": 1
+  },
+  "claim_sha256": "9f32660aac8cbbeeaef9fc8d33635b9fe31b8635ba3460534f2fe8b590fad149",
+  "phase": "independent-review",
+  "conclusion": "supported",
+  "acquisitions": [
+    {
+      "capture": "web:turn81view1",
+      "dependency": {
+        "kind": "dependency",
+        "id": "bsd-3-clause-governing-law-express-absence-20261215-publisher-source",
+        "revision": 1
+      },
+      "locator": "https://opensource.org/license/bsd-3-clause",
+      "retrieved_at": "2026-12-15T03:30:17Z",
+      "source": {
+        "kind": "source",
+        "id": "bsd-3-clause-osi-rendered-notice-20261215",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "dependency": {
+        "kind": "dependency",
+        "id": "bsd-3-clause-governing-law-express-absence-20261215-publisher-source",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "outcome": "supports",
+      "reasoning": "Complete OSI notice lines 13-21: endorsement restriction and liability theories contain no choice of a jurisdiction's governing law."
+    }
+  ],
+  "challenge": {
+    "targeted": true,
+    "method": "Independently read the whole official notice/text; search direct and synonymous expressions; test contrary grant, price, fee, local-law and additional-term passages; compare exact consumer question, edition, material, activity and conditions.",
+    "results": "Complete OSI notice lines 13-21: endorsement restriction and liability theories contain no choice of a jurisdiction's governing law."
+  },
+  "reasoning": "Supported solely as absence of a named express provision in the exact publisher edition. No legal permission, duty or applicable-law conclusion follows.",
+  "limitations": [
+    "Work-specific adoption and additional terms remain unproved.",
+    "OSI API bytes were not freshly reacquired; the complete current publisher renderings were reopened. No new byte-identical API claim is made."
+  ],
+  "run": {
+    "agent": "codex",
+    "harness": "codex-desktop",
+    "model": "GPT-6",
+    "execution": "01a277be-3e77-7e93-8ff2-0331b446c06f",
+    "started": "2026-12-15T03:30:17Z",
+    "completed": "2026-12-15T03:34:40Z",
+    "trace": {
+      "path": "sces/artifacts/full-profile-absence-independent-review-20261215/01a277be-3e77-7e93-8ff2-0331b446c06f-source-receipts.jsonl",
+      "sha256": "f259f273fa3ad85b462a626fae9615b6fae8be13be1e53bf180a9b1b54a0fe64"
+    }
+  }
+}

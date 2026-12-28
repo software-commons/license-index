@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-dfc925c2-e36e-4c88-8b2c-8ae5f0ccfb4b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:55:41Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official 1.0.0 source matches the registered locator, edition, whole digest, and cited-range digest. Free Trial expressly identifies the claimed evaluation as permitted, and Definitions provides the relevant material and beneficiary boundaries. The directly inspected text supplies no contrary rule for that affirmative permission."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-use-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "c2ee0e7d1d6af4ff9191afc87ad9b6d4986fd55267c93c911cd77f7905019371",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-use-software-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The finding concerns affirmative evaluation permission. The outer scope of the separate patent grant for patent-only conduct remains unresolved.",
+    "The form preserves any fair-use rights under law. Actual adoption and enforceability for a particular work remain unverified."
+  ],
+  "phase": "research",
+  "reasoning": "Free Trial expressly permits the stated evaluation, with the required purpose, duration, and beneficiary.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T06:57:56Z",
+    "execution": "01a263e2-c9be-7583-952c-8adfa5cb3440",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:55:37Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e2-c9be-7583-952c-8adfa5cb3440-publisher-receipt.jsonl",
+      "sha256": "c57494421af3b6cf78122c988915bb51f04ecbaf6e2c617661b93298a55319ff"
+    }
+  }
+}

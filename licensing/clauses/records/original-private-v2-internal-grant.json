@@ -1,0 +1,138 @@
+{
+  "applicability": {
+    "activity": "private-internal",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "67475ba5766747a2b72f0620bac0247b",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "use_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_use",
+      "decision": "permit"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "share_modifications",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "hosted_service_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "termination_for_breach",
+      "decision": "require"
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "decision": "require"
+    }
+  ],
+  "id": "original-private-v2-internal-grant",
+  "order": 1,
+  "qualifications": {
+    "composition": {
+      "id": "original-private-v2-internal-grant-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-private-v2-internal-grant-use-software-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-commercial-use-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-modify-software-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-share-modifications-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-redistribute-source-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-redistribute-binary-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-commercial-redistribution-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-hosted-service-use-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-termination-for-breach-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-internal-grant-provide-coverage-statement-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-private-v2-internal-grant-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [
+    "original-private-v2-internal-coverage"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "133e22a9cc1fd2f88486331e02b28143bda4a0b8",
+    "frozen_id": "original-private-v2-internal-grant",
+    "path": "original-private-v2-internal-grant.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "The offeror identifies the recipient organization as {{RECIPIENT_ID}}. The identifiers in this offer refer to the parties, release and any evaluation workflow identified in their written delivery record. When offering the software, the offeror must give the organization this complete offer, including the readable coverage statement below and a written delivery record that unambiguously identifies each of these items.\n\nFor the purpose and period below, the offeror gives that organization nonexclusive copyright permission to copy, run and modify the covered software, including compiling and running modified versions. Only the organization's employees acting for it may exercise these permissions, on systems under its exclusive control. Those employees may exchange copies with one another solely for that purpose on those systems. The organization is responsible under this offer for their conduct with the software.\n\nExcept for that internal handling, do not distribute any part of the software or give anyone else access to a copy. Do not sublicense it or run it as a service for others. These limits cover free and paid transfers, inclusion in products, and original or modified material in source, binary or other form. Contractors and separate organizations, including affiliates, are outside the permission.\n\nThe offer covers only the offeror's copyright in the listed files. It gives no rights to third-party material, patents or trademarks. It does not limit rights available independently of this offer. For notice, correction and termination, a violation means only a violation by the recipient organization, including conduct of employees acting for it. A failure by the offeror does not count. When permissions end, stop all activities that rely on them.\n\nThe organization may use these permissions for its own internal operations, including its ordinary commercial operations, with no scheduled end date.\n\nA violation does not by itself end permissions for compliant activities before the organization receives the offeror's first written notice identifying a violation under this offer. No offending activity is authorized. Receipt starts one correction period with a deadline exactly 768 hours later. Further notices cannot restart or extend it.\n\nDuring the period the organization may continue compliant activities. Correction is complete at the first moment at or after receipt when the organization complies with every term and has taken all practicable steps to correct the effects of every violation to that moment. If correction is incomplete at the deadline, all permissions under this offer end then. Completion by the deadline, including at receipt, preserves those permissions but ends the correction period immediately. Any violation after completion ends all permissions under this offer immediately, even before the original deadline, without further notice or another opportunity to correct.",
+  "text_sha256": "5f25ccfd327f248f23dfa5867b33118665e81f604d49bff9ff593f9839466aaa",
+  "variable_contracts": {
+    "RECIPIENT_ID": {
+      "kind": "identifier-token",
+      "max_length": 80
+    }
+  },
+  "variables": [
+    "RECIPIENT_ID"
+  ],
+  "version": "0.1.0"
+}

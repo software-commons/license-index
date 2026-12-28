@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-32a30571-8b2e-4e33-9f5a-a567b79f1fc6",
+      "dependency": {
+        "id": "polyform-nc-100-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:33:44Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency @2 binds the exact claim to governing source @1 in the verified publisher Markdown range. All five source scope values match. Distribution License, Changes and New Works License, and Notices establish the conditions on sharing changed copies."
+    }
+  ],
+  "challenge": {
+    "method": "Compare distribution of copies incorporating permitted changes, copies incorporating changes outside the changes grant, and copies sent without required notices.",
+    "results": "Distribution License expressly reaches copies incorporating permitted changes and new works. Its cross-reference excludes changes outside the changes grant from this permission. Omitted required notices fail the notice condition. This supports the separate research conclusion.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-share-modifications-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "afd00ea52cf966e5fa3d4a8b1452fa3311a11b7aa4e98d01195fdc8f7b25b90f",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-share-modifications-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The mapping concerns distribution of covered software with permitted changes. Work-specific adoption and enforceability remain unassessed."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen digest matched. The conditional state follows from an express distribution grant whose coverage of changed copies depends on the separate changes grant.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:36:09Z",
+    "execution": "01a26586-123d-7373-b4cf-1d1a3550dd87",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:33:35Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26586-123d-7373-b4cf-1d1a3550dd87-publisher-receipt.jsonl",
+      "sha256": "6a1ca519da54278dffb758a668649a94b9fb264f3412ca83add9c4288f589db2"
+    }
+  }
+}

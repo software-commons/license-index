@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "status": "candidate-method-not-qualified",
+  "source": {
+    "kind": "source",
+    "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+    "revision": 1
+  },
+  "source_sha256": "310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569",
+  "vocabulary_version": "1.1.0",
+  "vocabulary_sha256": "974f95937be13e95249e06466c84da976aa9f65fb550cc75cc7576f1b043b9bc",
+  "rules": [
+    {
+      "attribute": "use_software",
+      "activity": "ordinary-use",
+      "predicate": "permission",
+      "output_state": "permit",
+      "premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "premise_sha256": "1214d8d5f71278ca2e00c378a81b83e70be4a45cd5c33f4098372a9ee7c61e42",
+      "source_range": {
+        "start": 59,
+        "end": 235,
+        "sha256": "cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda"
+      },
+      "conditions": [
+        "An actual software work is governed by OpenLDAP Public License version 2.8."
+      ],
+      "rationale": "The opening grant permits ordinary use of covered Software. The numbered conditions are triggered by redistribution, not private use."
+    },
+    {
+      "attribute": "modify_software",
+      "activity": "modify-covered-software",
+      "predicate": "permission",
+      "output_state": "permit",
+      "premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "premise_sha256": "1214d8d5f71278ca2e00c378a81b83e70be4a45cd5c33f4098372a9ee7c61e42",
+      "source_range": {
+        "start": 59,
+        "end": 235,
+        "sha256": "cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda"
+      },
+      "conditions": [
+        "An actual software work is governed by OpenLDAP Public License version 2.8."
+      ],
+      "rationale": "The opening grant permits use and redistribution with or without modification; making a modified covered copy is within that bounded permission."
+    },
+    {
+      "attribute": "redistribute_source",
+      "activity": "redistribute-source",
+      "predicate": "permission",
+      "output_state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "premise_sha256": "1214d8d5f71278ca2e00c378a81b83e70be4a45cd5c33f4098372a9ee7c61e42",
+      "source_range": {
+        "start": 59,
+        "end": 622,
+        "sha256": "28cc923a9f83131ee2d21ddbc003c8a9556bb5e7ec9e5edc38a634928afba66d"
+      },
+      "conditions": [
+        "An actual software work is governed by OpenLDAP Public License version 2.8.",
+        "When redistributing source, retain copyright statements and notices and include a verbatim copy of this license document."
+      ],
+      "rationale": "The opening grant permits redistribution; conditions 1 and 3 qualify source-form redistribution."
+    },
+    {
+      "attribute": "share_modifications",
+      "activity": "redistribute-modified-covered-software",
+      "predicate": "permission",
+      "output_state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "premise_sha256": "1214d8d5f71278ca2e00c378a81b83e70be4a45cd5c33f4098372a9ee7c61e42",
+      "source_range": {
+        "start": 59,
+        "end": 622,
+        "sha256": "28cc923a9f83131ee2d21ddbc003c8a9556bb5e7ec9e5edc38a634928afba66d"
+      },
+      "conditions": [
+        "An actual software work is governed by OpenLDAP Public License version 2.8.",
+        "For any modified copy redistributed, satisfy the applicable source or binary notice condition and include a verbatim copy of this license document."
+      ],
+      "rationale": "The opening grant permits redistribution with modification; the notice path depends on the form distributed."
+    },
+    {
+      "attribute": "preserve_copyright_notice",
+      "activity": "redistribute-binaries",
+      "predicate": "notice-obligation",
+      "output_state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-binary-redistribution-notices",
+        "revision": 2
+      },
+      "premise_sha256": "b773873653cc1bb4c06b07a94af2c960ab20803639cbb96b232466ba59141e39",
+      "source_range": {
+        "start": 319,
+        "end": 622,
+        "sha256": "37abe04e0b982a90bffb5b7fa851ad74274ceac2df4eafd682aff5679af04e09"
+      },
+      "conditions": [
+        "An actual software work is governed by OpenLDAP Public License version 2.8.",
+        "When redistributing binary form, reproduce applicable copyright statements and notices, conditions, and disclaimer in accompanying documentation or other provided materials; include a verbatim license copy."
+      ],
+      "rationale": "Conditions 2 and 3 impose this duty when binary form is redistributed; they do not themselves grant permission to redistribute."
+    }
+  ],
+  "limits": [
+    "Every output is limited to the exact publisher edition, covered material, and recorded activity.",
+    "A governing work notice and actual licensing authority require work-specific evidence.",
+    "A notice obligation does not establish a redistribution permission.",
+    "A source-form notice route does not prove the binary route or conversely."
+  ]
+}

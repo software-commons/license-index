@@ -9,11 +9,29 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools.records import DataError, encode
-from tools.release_download import _download_archive, fetch_public_archive
+from tools.release_download import _download_archive, current_publication_commit, fetch_public_archive
 from tools.review_snapshot import REPOSITORY, REPOSITORY_ID
 
 
 class PublicReleaseTests(unittest.TestCase):
+    def test_protected_default_branch_must_still_bind_the_entire_staged_tree(self):
+        repo = dict(full_name=REPOSITORY, id=REPOSITORY_ID, private=False, default_branch="main")
+        branch = dict(name="main", protected=True, commit={"sha": self.commit})
+        github = Mock()
+        records = {self.repo_path: repo, self.repo_path + "/branches/main": branch}
+        github._get_json.side_effect = records.__getitem__
+        self.assertEqual(current_publication_commit(github, self.commit), self.commit)
+        for change in (dict(commit={"sha": "c" * 40}), dict(protected=False), dict(name="other"),
+                       dict(commit=None), dict(commit={})):
+            records[self.repo_path + "/branches/main"] = dict(branch, **change)
+            with self.subTest(change=change), self.assertRaisesRegex(DataError, "protected main"):
+                current_publication_commit(github, self.commit)
+        records[self.repo_path + "/branches/main"] = branch
+        for change in (dict(id=1), dict(private=True), dict(default_branch="other")):
+            records[self.repo_path] = dict(repo, **change)
+            with self.subTest(change=change), self.assertRaisesRegex(DataError, "canonical public"):
+                current_publication_commit(github, self.commit)
+
     def setUp(self):
         self.commit = "a" * 40
         self.tag = "qualified/v1.0+scope"
@@ -30,7 +48,8 @@ class PublicReleaseTests(unittest.TestCase):
         self.asset_url = f"{self.web}/releases/download/qualified%2Fv1.0%2Bscope/license-scope.ZIP"
         self.notes = {"name": "Qualified release v1.0", "body": "Data license, scope, and provenance.\n"}
         self.notes_digest = sha256(encode(self.notes)).hexdigest()
-        self.asset_record = {"id": 123, "name": self.descriptor["name"], "state": "uploaded",
+        self.asset_record = {"created_at": "2026-01-02T03:04:01Z", "updated_at": "2026-01-02T03:04:02Z",
+                             "id": 123, "name": self.descriptor["name"], "state": "uploaded",
                              "url": f"{self.api}/releases/assets/123", "browser_download_url": self.asset_url,
                              "size": self.descriptor["bytes"], "digest": f"sha256:{self.descriptor['sha256']}"}
         self.release = {**self.notes, "id": 53, "draft": False, "published_at": "2026-01-02T03:04:05Z",
@@ -57,6 +76,8 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertEqual(metadata, {
             "repository": REPOSITORY, "repository_id": REPOSITORY_ID, "commit": self.commit, "tag": self.tag,
             "asset_id": 123, "asset_url": self.asset_url, "release_id": 53, "release_url": self.release_url,
+            "asset_created_at": self.asset_record["created_at"],
+            "asset_updated_at": self.asset_record["updated_at"],
             "published_at": self.release["published_at"],
             "notes_sha256": self.notes_digest,
         })

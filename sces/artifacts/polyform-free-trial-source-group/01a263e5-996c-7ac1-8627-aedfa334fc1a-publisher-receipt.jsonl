@@ -1,0 +1,13 @@
+{
+  "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+  "event": "direct-inspection",
+  "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+  "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+  "retrieved_at": "2026-12-11T06:58:45Z",
+  "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+  "source": {
+    "id": "polyform-free-trial-publisher-governing-text",
+    "kind": "source",
+    "revision": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "claim_id": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping",
+  "claim_sha256": "7a08a307c234c009fd63709284e9323c608f0422afe3d5d10527761347fb6446",
+  "condition_count": 3,
+  "execution": "01a26854-14d2-7f03-8d83-d972c7e52ebd",
+  "method_sha256": "68c9a0ddb92d6624d625fab7492d6dc30dae47ff231fd7627b18d0dac4b7c22b",
+  "native_command": {
+    "exit_code": 0,
+    "id": "item_16",
+    "observed": "binary 98fe46bc81ee2352ad6215c1479a358d167c58e285367e10b8e6a53bcd4d4275 3\r\nsource 544652842f0f08ee9905c6843040e6aabd685d75a141f9bc583620e7c055b7ce 3\r\n",
+    "output_sha256": "bda7fcb8b1471f01304f327ff64cf94bcfc2ee302666f68d0151dc7870f73d7c"
+  },
+  "recomputed_value_sha256": "98fe46bc81ee2352ad6215c1479a358d167c58e285367e10b8e6a53bcd4d4275"
+}

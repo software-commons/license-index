@@ -12,7 +12,7 @@ from urllib.request import HTTPSHandler
 from urllib.response import addinfourl
 
 from tools.capture_source import capture, main, verify
-from tools.li_install import InstallError
+from tools.atomic_file import InstallError
 from tools.records import DataError, encode
 
 

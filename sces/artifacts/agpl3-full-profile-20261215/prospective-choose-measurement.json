@@ -1,0 +1,35 @@
+{
+  "kind": "synthetic-choose-exercise",
+  "production": false,
+  "population_source": "research/adaptive-engines/attribute-coverage-30.json",
+  "population_count": 542,
+  "candidate_fact_model": "All 542 active IDs from provisional census; baseline has no qualified facts, reviewed overlay assigns only the 17 supported AGPLv3 matrix facts to canonical FSF entity. Other candidate facts deliberately absent; this exercise cannot measure actual recommendation ranking against a full selected release.",
+  "mandatory_answer": {
+    "attribute_id": "mark_changes",
+    "state": "require",
+    "strength": "mandatory",
+    "context": {
+      "material": "covered-modified-source-code",
+      "activity": "convey-modified-source"
+    }
+  },
+  "observed": {
+    "baseline": {
+      "empty_candidate_count": 542,
+      "mandatory_candidate_count": 542,
+      "agpl_tier": "unresolved",
+      "agpl_outcome": "unknown",
+      "recommendation": null,
+      "after_no_preference_revision_candidate_count": 542
+    },
+    "reviewed_overlay": {
+      "empty_candidate_count": 542,
+      "mandatory_candidate_count": 542,
+      "agpl_tier": "conditional",
+      "agpl_outcome": "conditional",
+      "recommendation": null,
+      "after_no_preference_revision_candidate_count": 542
+    }
+  },
+  "conclusion": "The reviewed AGPLv3 overlay changes the canonical candidate evidence tier from unresolved to conditional for this scoped mandatory answer. It changes no candidate count or recommendation in this intentionally sparse synthetic population; revising to no_preference restores the unassessed 542-candidate state."
+}

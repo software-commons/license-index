@@ -1,0 +1,14 @@
+{
+  "manifest_verified": true,
+  "fresh_acquisition": {
+    "bytes": 3314,
+    "sha256": "120ae34213c742ce7e844ce534e383c42c900b688b1061e4b2c08e1840ceacf2",
+    "result": "match"
+  },
+  "source_closure_verified": true,
+  "claims_unchanged_from_prior_independent_review": true,
+  "all_33_prior_acceptances_reaffirmed": true,
+  "full_33_cell_projection": "The reported synthetic projection remains complete and unambiguous; it does not establish qualification.",
+  "overall_verdict": "pass",
+  "residual_issue": "The matrix retains the historical acquisition limitation, which the bound closure contextualizes. The packet's sces/adoption.json is outside the manifest; this review does not establish its frozen status or qualification."
+}

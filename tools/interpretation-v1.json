@@ -1,0 +1,2089 @@
+{
+  "authority": "implementation-policy",
+  "comparisonGuidance": {
+    "automaticTermination": {
+      "edition": "mozilla-public-license-2.0",
+      "id": "mpl2-complete-20261216-termination-for-breach-source-term",
+      "predicate": "condition",
+      "revision": 1,
+      "scopeAttribute": "termination_for_breach",
+      "state": "require"
+    },
+    "chargeNote": {
+      "attribute": "commercial_use",
+      "edition": "osi-mit-reference-form",
+      "id": "osi-mit-context-copyright-duration",
+      "revision": 1,
+      "text": "MIT grants permission free of charge.",
+      "topic": "copyright-duration"
+    },
+    "companionEdition": "gnu-gpl-3.0",
+    "contrasts": [
+      "textual_treatment",
+      "scope_difference",
+      "conditional_difference",
+      "protection_difference",
+      "restriction_difference",
+      "obligation_difference",
+      "permission_difference"
+    ],
+    "grantConclusions": {
+      "ai_training": "Both address use of the covered software. Applying either grant to using code as training input is an interpretation. Training-specific coverage remains unresolved for both, including rights in separate data, models and outputs.",
+      "commercial_use": "Both grants support commercial reuse and redistribution of modified covered material under their respective conditions. Check the particular business model and rights outside each grant separately for both.",
+      "provide_competing_product": "Both address distribution of covered software. Applying either grant to a component of a competing product is an interpretation. Neither finding resolves permission for the entire product or other material."
+    },
+    "grants": [
+      {
+        "edition": "osi-mit-reference-form",
+        "id": "osi-mit-context-reuse-and-sale",
+        "revision": 1,
+        "text": "express use, modification, distribution and sale subject to notice preservation"
+      },
+      {
+        "edition": "apache-2.0-january-2004",
+        "id": "apache20-context-reuse-and-sale",
+        "revision": 1,
+        "text": "reproduction, preparation of defined Derivative Works and distribution under the license conditions"
+      },
+      {
+        "edition": "mozilla-public-license-2.0",
+        "id": "mpl20-context-reuse-and-sale",
+        "revision": 1,
+        "text": "express use, modification and distribution of Contributions subject to the source and other conditions"
+      },
+      {
+        "edition": "bsd-2-clause-documentary-notice",
+        "id": "osi-bsd2-context-reuse-and-sale",
+        "revision": 1,
+        "text": "use and redistribution subject to the applicable source or binary notice conditions"
+      }
+    ],
+    "libraryFacts": {
+      "source_disclosure": {
+        "condition": "§4e",
+        "edition": "gnu-lgpl-3.0",
+        "id": "prj-src-lgpl-3-0-complete-20261217-source-disclosure-source-term",
+        "revision": 1,
+        "text": "Installing a modified Combined Work? LGPLv3 §4(e) requires only the information otherwise required by GPLv3 §6 and needed to install and run the recombined or relinked work. Supply it with §4(d)(0) materials or by §6 methods for §4(d)(1). Check the User Product trigger and whether anyone retains installation ability."
+      },
+      "special_exception": {
+        "condition": "GPL3 §7",
+        "edition": "gnu-lgpl-3.0",
+        "id": "prj-src-lgpl-3-0-complete-20261217-special-exception-source-term",
+        "revision": 1,
+        "text": "LGPLv3 incorporates GPLv3. The Library stays covered and ordinary GPL duties continue unless displaced. Check whether additional permissions were removed under GPLv3 §7. With every Combined Work copy, prominently identify Library use and LGPL coverage and supply both licenses. If the work displays copyright notices at runtime, include the Library copyright and direct users to both texts. This is separate from GPL interface notices."
+      }
+    },
+    "libraryTopics": [
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-verbatim-copy-notices",
+        "revision": 1,
+        "text": "For verbatim GPLv3 source copies publish copyright notices, preserve license, applicable §7 nonpermissive-term and no-warranty notices, and supply the license.",
+        "topic": "verbatim-copy-notices"
+      },
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-modified-interface-notices",
+        "revision": 1,
+        "text": "When conveying modified source under GPLv3 §5, prominently mark the changes and relevant date and state release under GPLv3 and applicable §7 conditions. On GPLv3 §5 conveyance each interactive interface must display Appropriate Legal Notices. Inherited interfaces lacking such notices need not be changed for that reason alone. Check newly added interfaces separately.",
+        "topic": "modified-interface-notices"
+      },
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-source-contents-specific",
+        "revision": 1,
+        "text": "For GPLv3 object code, Corresponding Source includes source of specifically required linked libraries and subprograms. Dynamic linking alone does not decide scope. Check System Libraries, qualifying tools, unmodified free programs and automatically regenerable material for exclusions.",
+        "topic": "source-contents"
+      },
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-whole-work-and-aggregation",
+        "revision": 1,
+        "text": "Check controlled service arrangements and independent works in an aggregate separately.",
+        "topic": "whole-work-and-aggregation"
+      }
+    ],
+    "noticeBoundary": {
+      "edition": "apache-2.0-january-2004",
+      "id": "apache20-context-notice-content-scope",
+      "revision": 1,
+      "text": "Apache §4(b) requires prominent change notices on modified files. The derivative Source limitation in §4(c) concerns preserving upstream notices. The narrower assessment below establishes no Object exemption.",
+      "topic": "notice-content"
+    },
+    "notices": {
+      "authority": "open-source-initiative",
+      "bindings": [
+        {
+          "edition": "bsd-2-clause-documentary-notice",
+          "id": "bsd-2-clause-osi-source-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_source",
+          "text": "This finding covers only the OSI BSD-2-Clause record and source redistribution."
+        },
+        {
+          "edition": "bsd-2-clause-documentary-notice",
+          "id": "bsd-2-clause-osi-binary-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_binary",
+          "text": "This finding covers only the OSI BSD-2-Clause record and binary redistribution."
+        },
+        {
+          "edition": "bsd-3-clause-documentary-notice",
+          "id": "bsd-3-clause-osi-source-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_source",
+          "text": "This finding covers only the OSI BSD-3-Clause record and source redistribution."
+        },
+        {
+          "edition": "bsd-3-clause-documentary-notice",
+          "id": "bsd-3-clause-osi-binary-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_binary",
+          "text": "This finding covers only the OSI BSD-3-Clause record and binary redistribution."
+        }
+      ],
+      "text": "The claim is confined to the exact 2-Clause or 3-Clause OSI publication record and the named distribution form."
+    },
+    "privateDelivery": "MIT has no equivalent express delivery duty. Its copyright and permission notices still apply to copies or substantial portions. Actual delivery, adequacy of the record and authority remain unverified.",
+    "reinstatement": {
+      "edition": "mozilla-public-license-2.0",
+      "id": "mpl20-context-noncompliance-reinstatement-scope",
+      "revision": 1,
+      "text": "Read ‘permanent’ in the record above as ongoing reinstatement for this breach. It does not rule out later termination.",
+      "topic": "noncompliance-reinstatement"
+    },
+    "relatedNetwork": {
+      "attribute": "network_source_offer",
+      "identifier": "AGPL-3.0-only",
+      "label": "AGPLv3 §13"
+    },
+    "riskProvisions": {
+      "liability_limit": {
+        "predicates": [
+          "condition",
+          "liability-limitation"
+        ],
+        "text": "limit on liability"
+      },
+      "warranty_disclaimer": {
+        "predicates": [
+          "condition",
+          "warranty-disclaimer"
+        ],
+        "text": "warranty disclaimer"
+      }
+    },
+    "sharedRisk": {
+      "bindings": [
+        {
+          "edition": "apache-2.0-january-2004",
+          "id": "apache20-context-damages-coverage",
+          "revision": 1,
+          "topic": "damages-coverage"
+        },
+        {
+          "edition": "apache-2.0-january-2004",
+          "id": "apache20-context-default-warranty",
+          "revision": 1,
+          "topic": "default-warranty"
+        },
+        {
+          "edition": "mozilla-public-license-2.0",
+          "id": "mpl20-context-damages-coverage",
+          "revision": 1,
+          "topic": "damages-coverage"
+        },
+        {
+          "edition": "mozilla-public-license-2.0",
+          "id": "mpl20-context-default-warranty",
+          "revision": 1,
+          "topic": "default-warranty"
+        }
+      ],
+      "text": "Both supply software as is by default. MPL §7 limits liability for Contributors and permitted distributors. Apache §8 names Contributors. Distribution alone does not establish Contributor status."
+    },
+    "sourceDelivery": {
+      "attribute": "source_disclosure",
+      "bindings": [
+        {
+          "edition": "osi-mit-reference-form",
+          "id": "mit-osi-complete-20261216-source-disclosure-source-term",
+          "revision": 1
+        },
+        {
+          "edition": "apache-2.0-january-2004",
+          "id": "apache2-complete-20261216-source-disclosure-bounded-absence",
+          "revision": 1
+        }
+      ],
+      "text": "Neither the complete MIT form nor Apache §§1–9 expressly requires corresponding source delivery for binary redistribution. Notice duties still apply. This shared omission establishes no further permission."
+    },
+    "versionPairs": {
+      "acceptance-and-sublicensing": {
+        "bindings": [
+          {
+            "activity": "acceptance-and-sublicensing",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-acceptance-and-sublicensing",
+            "revision": 1
+          },
+          {
+            "activity": "acceptance-and-sublicensing",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-acceptance-and-sublicensing",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 modification or distribution indicates acceptance. Under GPLv3, receiving or running a copy needs no acceptance, including ancillary propagation solely from peer-to-peer receipt. Otherwise modification or propagation signals acceptance. GPLv2 bars sublicensing except as expressly provided. GPLv3 bars sublicensing. Under both versions, recipients get licenses directly from the original licensors on redistribution (v2) or conveyance (v3)."
+      },
+      "copy-fees-and-recipients": {
+        "bindings": [
+          {
+            "activity": "copy-fees-and-recipients",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-copy-fees-and-recipients",
+            "revision": 1
+          },
+          {
+            "activity": "copy-fees-and-recipients",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-copy-fees-and-recipients",
+            "revision": 1
+          }
+        ],
+        "text": "Charging for copies? GPLv2 allows a physical transfer fee despite no-charge licensing of the covered whole. GPLv3 §4 allows any copy price, but §10 bars charging to exercise licensed rights. Both provide automatic downstream licensing and bar further restrictions. Recipients get rights directly from original licensors. GPLv2 permits paid warranty protection and GPLv3 also permits paid support. When propagation results from a qualifying GPLv3 entity transaction, each party receiving a copy also gets its predecessor’s licenses held or grantable under §10 and a right to obtain Corresponding Source from that predecessor if it has or can obtain it with reasonable efforts. Check which transactions qualify."
+      },
+      "damages-coverage": {
+        "bindings": [
+          {
+            "activity": "allocate-damages",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-damages-coverage",
+            "revision": 1
+          },
+          {
+            "activity": "allocate-damages",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-damages-coverage",
+            "revision": 1
+          }
+        ],
+        "text": "If local law cannot give the disclaimer and liability limit effect as written, GPLv3 §17 directs courts to approximate an absolute waiver of civil liability connected with the Program under local law, unless a warranty or liability undertaking accompanies a copy for a fee. Check protected parties, enforceability and separate service contracts."
+      },
+      "geographical-distribution-limit": {
+        "bindings": [
+          {
+            "activity": "limit-distribution-geographically",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-geographical-distribution-limit",
+            "revision": 1
+          },
+          {
+            "activity": "geographical-distribution-limit",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-geographical-distribution-limit",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 §8 lets the original licensing copyright holder expressly exclude countries where patents or copyrighted interfaces restrict distribution or use. GPLv3 has no equivalent express option. External territorial limits may still apply."
+      },
+      "modified-interface-notices": {
+        "bindings": [
+          {
+            "activity": "modified-interface-notices",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-modified-interface-notices",
+            "revision": 1
+          },
+          {
+            "activity": "modified-interface-notices",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-modified-interface-notices",
+            "revision": 1
+          }
+        ],
+        "text": "Sharing modifications? On distribution under GPLv2, prominently state on changed files that you changed them and give each change date. At ordinary interactive startup check the announcement duty for programs normally reading commands interactively. An interactive original that normally prints no announcement qualifies for an exception. On conveyance under GPLv3 §5 prominently state you modified the work, give a relevant date and identify the license and applicable §7 terms. Each interactive interface needs Appropriate Legal Notices. The exception for inherited interfaces lacking notices does not automatically cover newly added interfaces."
+      },
+      "patent-arrangement-scope": {
+        "bindings": [
+          {
+            "activity": "patent-arrangement-scope",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-patent-arrangement-scope",
+            "revision": 1
+          },
+          {
+            "activity": "patent-arrangement-scope",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-patent-arrangement-scope",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 §7 prevents distribution if obligations cannot be met together. It lacks GPLv3’s three express mechanisms below. For these, a patent license is an express agreement or commitment not to enforce a patent."
+      },
+      "running-and-contractors": {
+        "bindings": [
+          {
+            "activity": "running-and-contractors",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-running-and-contractors",
+            "revision": 1
+          },
+          {
+            "activity": "running-and-contractors",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-running-and-contractors",
+            "revision": 1
+          }
+        ],
+        "text": "Running a service? GPLv2 leaves running unrestricted and contractor treatment open. GPLv3 imposes no conditions on making, running or propagating without conveyance while rights remain in force. Network interaction without transferring a copy is not conveyance. Check output and contractor conditions separately."
+      },
+      "source-format": {
+        "bindings": [
+          {
+            "activity": "source-format",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-source-format",
+            "revision": 1
+          },
+          {
+            "activity": "source-format",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-source-format",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 requires machine-readable source for the object-code source routes. GPLv3 §6 requires publicly documented formats with publicly available source implementations for Corresponding Source and Installation Information. No special password or key may be needed to unpack, read or copy them. Installation authorization is separate."
+      },
+      "supplementary-terms": {
+        "bindings": [
+          {
+            "activity": "supplementary-terms",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-supplementary-terms",
+            "revision": 1
+          },
+          {
+            "activity": "supplementary-terms",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-supplementary-terms-permissions",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv3 §7 treats legally valid whole-Program exceptions as included. A part can be used separately under its own exceptions, which do not extend to the whole. When conveying a copy, you may remove additional permissions from that copy or any part. Some require removal on specified modifications. For material you add, extra permissions require copyright permission you hold or can grant. Supplementary terms require the copyright holders’ authorization. Separately, a further restriction in a received GPLv3 notice may be removed. A restriction on incoming material under a license permitting GPLv3 relicensing or conveyance must not survive that step. State added terms or where to find them in relevant source files. See the focused evidence for permitted categories and limits. GPLv2 has no express AGPLv3 combination permission. GPLv3 §13 permits combining with AGPLv3 and conveying the result. GPLv3 stays on its part. AGPLv3 §13 network requirements apply to the combination subject to their own triggers."
+      },
+      "technological-measures": {
+        "bindings": [
+          {
+            "activity": "technological-measures",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-technological-measures-scope",
+            "revision": 1
+          },
+          {
+            "activity": "convey-with-technological-measures",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-technological-measures",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv3 §3 excludes covered works from effective technological measures under specified laws. On conveyance it waives power to forbid circumvention resulting from exercise of GPL rights and disclaims intent to restrict operation or modification to enforce such laws. GPLv2 has no express equivalent. Neither establishes general circumvention rights."
+      },
+      "verbatim-copy-notices": {
+        "bindings": [
+          {
+            "activity": "verbatim-copy-notices",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-verbatim-copy-notices",
+            "revision": 1
+          },
+          {
+            "activity": "verbatim-copy-notices",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-verbatim-copy-notices",
+            "revision": 1
+          }
+        ],
+        "text": "Shipping source? Include the license, publish copyright notices and preserve license and no-warranty notices. GPLv2 requires a warranty disclaimer on each verbatim copy. GPLv3 also protects notices of applicable nonpermissive §7 terms."
+      }
+    }
+  },
+  "comparisonPrompts": {
+    "comparison_labels": [
+      {
+        "text": "matching recorded terms apart from the edition label",
+        "topic": "edition_label_only"
+      },
+      {
+        "text": "scope differs",
+        "topic": "scope_difference"
+      },
+      {
+        "text": "compare wording and scope — legal difference not established",
+        "topic": "textual_treatment"
+      },
+      {
+        "text": "effect unresolved",
+        "topic": "unresolved"
+      },
+      {
+        "text": "insufficient evidence",
+        "topic": "insufficient_evidence"
+      }
+    ],
+    "comparison_topics": [
+      {
+        "text": "Can you run the software for your intended purpose?",
+        "topic": "use_software"
+      },
+      {
+        "text": "Can you use the software commercially?",
+        "topic": "commercial_use"
+      },
+      {
+        "text": "Does your revenue affect commercial use?",
+        "topic": "commercial_revenue_threshold"
+      },
+      {
+        "text": "Can you distribute the software in a commercial product?",
+        "topic": "commercial_redistribution"
+      },
+      {
+        "text": "Can you use the software in a competing product?",
+        "topic": "competing_product_use"
+      },
+      {
+        "text": "Can you offer a competing product?",
+        "topic": "provide_competing_product"
+      },
+      {
+        "text": "Can you change the software?",
+        "topic": "modify_software"
+      },
+      {
+        "text": "What must you do before sharing your changes?",
+        "topic": "share_modifications"
+      },
+      {
+        "text": "What must accompany a source distribution?",
+        "topic": "redistribute_source"
+      },
+      {
+        "text": "Must you identify who offers the license and which portions it covers?",
+        "topic": "provide_coverage_statement"
+      },
+      {
+        "text": "Must you pass on the original notice identifying the parties and covered code?",
+        "topic": "pass_on_original_offer_notice"
+      },
+      {
+        "text": "Must you credit the original authors when sharing the software?",
+        "topic": "give_attribution"
+      },
+      {
+        "text": "Which supplied attribution notices must you pass on?",
+        "topic": "carry_notice_attributions"
+      },
+      {
+        "text": "Can you run the software as a service for others?",
+        "topic": "hosted_service_use"
+      },
+      {
+        "text": "Can you train AI models on the software or its contents?",
+        "topic": "ai_training"
+      },
+      {
+        "text": "Does the license expressly disclaim warranties?",
+        "topic": "warranty_disclaimer"
+      },
+      {
+        "text": "Does the license limit the licensor's liability for losses?",
+        "topic": "liability_limit"
+      },
+      {
+        "text": "Can you regain rights after fixing a violation?",
+        "topic": "reinstatement_after_cure"
+      },
+      {
+        "text": "Does the license specify which law governs disputes?",
+        "topic": "governing_law"
+      },
+      {
+        "text": "Does an exception change how a restriction applies?",
+        "topic": "special_exception"
+      }
+    ],
+    "context_questions": [
+      {
+        "text": "Which affiliates count when your organization exercises rights?",
+        "topic": "organizational-scope"
+      },
+      {
+        "text": "Does the copyright grant expressly address duration and revocability?",
+        "topic": "copyright-duration"
+      },
+      {
+        "text": "Before filing a patent claim, which rights could you lose?",
+        "topic": "patent-litigation-termination"
+      },
+      {
+        "text": "What terms apply when you submit a contribution?",
+        "topic": "contribution-terms"
+      },
+      {
+        "text": "Whose obligations do you take on when offering support or warranties?",
+        "topic": "voluntary-support"
+      },
+      {
+        "text": "When can rights resume after you correct a violation?",
+        "topic": "noncompliance-reinstatement"
+      },
+      {
+        "text": "Which files, scripts and libraries belong in the source package?",
+        "topic": "source-contents"
+      },
+      {
+        "text": "How can you supply source alongside a physical product?",
+        "topic": "physical-object-code-source-option"
+      },
+      {
+        "text": "Who can request source and how long must you honor a written offer?",
+        "topic": "written-source-offer"
+      },
+      {
+        "text": "When can you pass along a source offer you received?",
+        "topic": "forward-source-offer"
+      },
+      {
+        "text": "How must recipients be able to open and copy the source?",
+        "topic": "source-format"
+      },
+      {
+        "text": "When must you help recipients install a modified version?",
+        "topic": "installation-information"
+      },
+      {
+        "text": "Which actions signal acceptance and who licenses downstream recipients?",
+        "topic": "acceptance-and-sublicensing"
+      },
+      {
+        "text": "Can you run the software privately or give a copy to a contractor?",
+        "topic": "running-and-contractors"
+      },
+      {
+        "text": "When do the terms cover the whole product or leave separate works outside?",
+        "topic": "whole-work-and-aggregation"
+      },
+      {
+        "text": "When does GPLv2 section 10 direct you to request permission?",
+        "topic": "incorporation-permission-request"
+      },
+      {
+        "text": "What can you charge for copies and what rights pass to recipients?",
+        "topic": "copy-fees-and-recipients"
+      },
+      {
+        "text": "Which notices and license copies travel with unchanged source?",
+        "topic": "verbatim-copy-notices"
+      },
+      {
+        "text": "How must you mark changes and display notices in interactive software?",
+        "topic": "modified-interface-notices"
+      },
+      {
+        "text": "Who can limit distribution to particular countries and when?",
+        "topic": "geographical-distribution-limit"
+      },
+      {
+        "text": "Which patent agreements can affect distribution?",
+        "topic": "patent-arrangement-scope"
+      },
+      {
+        "text": "When may you use a name or mark in a notice or product?",
+        "topic": "brand-rights"
+      },
+      {
+        "text": "Who is responsible if you offer support or a warranty?",
+        "topic": "support-responsibility"
+      },
+      {
+        "text": "Can you distribute under another license or a later version?",
+        "topic": "secondary-and-later-versions"
+      },
+      {
+        "text": "What must you do if a legal order prevents compliance?",
+        "topic": "legal-impediments"
+      },
+      {
+        "text": "Where can a license dispute be heard and under which law?",
+        "topic": "litigation-forum"
+      },
+      {
+        "text": "Can you change the license document itself and how is it interpreted?",
+        "topic": "license-document"
+      },
+      {
+        "text": "What does the text say about selling copies or granting rights downstream?",
+        "topic": "reuse-and-sale"
+      },
+      {
+        "text": "Can you use a name to promote a derived product?",
+        "topic": "promotional-names"
+      },
+      {
+        "text": "When can you add or remove terms or combine differently licensed material?",
+        "topic": "supplementary-terms"
+      },
+      {
+        "text": "Which terms can you choose for an application linked to a library?",
+        "topic": "combined-work-terms"
+      },
+      {
+        "text": "Can users replace the library or relink your application?",
+        "topic": "library-relinking"
+      },
+      {
+        "text": "What must accompany object code that uses library headers?",
+        "topic": "library-header-material"
+      },
+      {
+        "text": "What if a modified library needs data or functions from your application?",
+        "topic": "library-input-dependency"
+      },
+      {
+        "text": "What must you supply when shipping libraries side by side?",
+        "topic": "side-by-side-libraries"
+      },
+      {
+        "text": "Which library license versions does the notice let you choose?",
+        "topic": "library-version-choice"
+      },
+      {
+        "text": "How should you offer source to remote users of a modified version?",
+        "topic": "offer-modified-version-corresponding-source-to-interacting-remote-users"
+      },
+      {
+        "text": "What if you rely on a patent license to distribute the software?",
+        "topic": "knowing-patent-reliance"
+      },
+      {
+        "text": "Who else can benefit from a patent license granted to some recipients?",
+        "topic": "selective-patent-extension"
+      },
+      {
+        "text": "Which patent arrangements can prevent distribution?",
+        "topic": "discriminatory-patent-arrangement"
+      },
+      {
+        "text": "What limits apply to enforcing technical protection measures?",
+        "topic": "technological-measures"
+      },
+      {
+        "text": "Which modifications fall within the definition of a derivative work?",
+        "topic": "derivative-boundary"
+      },
+      {
+        "text": "What can you add to a NOTICE file?",
+        "topic": "notice-additions"
+      },
+      {
+        "text": "Which notices must you preserve or add when shipping copies?",
+        "topic": "notice-content"
+      },
+      {
+        "text": "Which uses and patent claims does the express grant cover?",
+        "topic": "patent-acts"
+      },
+      {
+        "text": "Who counts as a contributor?",
+        "topic": "contributor-identity"
+      },
+      {
+        "text": "Which warranties are disclaimed and who bears the risk?",
+        "topic": "default-warranty"
+      },
+      {
+        "text": "Whose liability for damages is limited and what exceptions apply?",
+        "topic": "damages-coverage"
+      }
+    ],
+    "distribution_headings": [
+      {
+        "text": "What may you do with a copy?",
+        "topic": "reuse-and-sale"
+      },
+      {
+        "text": "When shipping copies",
+        "topic": "notice-content"
+      },
+      {
+        "text": "When linking or modifying",
+        "topic": "derivative-boundary"
+      },
+      {
+        "text": "Choosing downstream terms",
+        "topic": "secondary-and-later-versions"
+      },
+      {
+        "text": "Patent coverage",
+        "topic": "patent-acts"
+      },
+      {
+        "text": "Before filing a patent claim",
+        "topic": "patent-litigation-termination"
+      }
+    ],
+    "later_version_questions": [
+      {
+        "text": "Does the notice allow later versions?",
+        "topic": "choose-gplv2-or-fsf-published-later-version"
+      },
+      {
+        "text": "Does the notice allow later versions?",
+        "topic": "stated-later-edition-election"
+      },
+      {
+        "text": "Does the notice allow later versions?",
+        "topic": "elect-agplv3-or-a-later-fsf-published-agpl-version"
+      },
+      {
+        "text": "Does the library notice allow later versions?",
+        "topic": "stated-later-library-edition-election"
+      }
+    ],
+    "priority_topics": [
+      {
+        "text": "Check whose names you may use to promote a derived product.",
+        "topic": "endorsement"
+      },
+      {
+        "text": "Check how linking affects your application's distribution terms.",
+        "topic": "linked_works"
+      },
+      {
+        "text": "Check what users of a hosted service can request.",
+        "topic": "network_interaction"
+      },
+      {
+        "text": "Check the terms for distributing this software as part of a larger work.",
+        "topic": "larger_work"
+      },
+      {
+        "text": "Check whether another license can apply when combining code.",
+        "topic": "secondary_licenses"
+      },
+      {
+        "text": "Check how the terms apply when combining separately licensed components.",
+        "topic": "license_combination"
+      },
+      {
+        "text": "Check the patent rights you need before distributing or relying on the software.",
+        "topic": "patent_grant"
+      },
+      {
+        "text": "Check whether you can use the authors' names to promote a derived product.",
+        "topic": "promotional_name_use"
+      },
+      {
+        "text": "Check which names and marks you can use in your product.",
+        "topic": "trademark_use"
+      },
+      {
+        "text": "When you ship binaries, must you make source available to recipients?",
+        "topic": "source_availability"
+      },
+      {
+        "text": "When you ship binaries, must you make source available to recipients?",
+        "topic": "source_disclosure"
+      },
+      {
+        "text": "Check what you must offer users who interact with a hosted version.",
+        "topic": "network_source_offer"
+      },
+      {
+        "text": "Check which terms you can use for your changes.",
+        "topic": "reciprocity"
+      },
+      {
+        "text": "Check which terms you can use for a combined work.",
+        "topic": "reciprocity_work"
+      },
+      {
+        "text": "Check which terms you can use for modified files.",
+        "topic": "reciprocity_file"
+      },
+      {
+        "text": "Check the notices to include with your release.",
+        "topic": "notices"
+      },
+      {
+        "text": "Check which copyright notices must travel with a copy.",
+        "topic": "preserve_copyright_notice"
+      },
+      {
+        "text": "Check what license text to include in your distribution.",
+        "topic": "provide_license_text_with_copies"
+      },
+      {
+        "text": "Check how your release must identify changes, if required.",
+        "topic": "mark_changes"
+      },
+      {
+        "text": "Check the steps required before sharing your changes.",
+        "topic": "modification"
+      },
+      {
+        "text": "Check when you or your recipients could lose rights.",
+        "topic": "termination"
+      },
+      {
+        "text": "Check what happens to your rights after a breach.",
+        "topic": "termination_for_breach"
+      },
+      {
+        "text": "Check which rights cover copying, changing and sharing the work.",
+        "topic": "copyright_grant"
+      },
+      {
+        "text": "Check what must accompany a compiled release.",
+        "topic": "redistribute_binary"
+      },
+      {
+        "text": "Review the names and marks you plan to use.",
+        "topic": "trademark"
+      },
+      {
+        "text": "Check what assurances recipients can rely on.",
+        "topic": "warranty"
+      },
+      {
+        "text": "Check which versions the project's licensing notice allows.",
+        "topic": "version_choice"
+      }
+    ],
+    "ranking_labels": [
+      {
+        "text": "different levels of support for your answers",
+        "topic": "tier"
+      },
+      {
+        "text": "evidence for every mandatory requirement, subject to conditions",
+        "topic": "mandatory_evidence_gap"
+      },
+      {
+        "text": "more supported preferences",
+        "topic": "preference_matches"
+      },
+      {
+        "text": "fewer conflicts with preferences",
+        "topic": "preference_conflicts"
+      },
+      {
+        "text": "more supported mandatory requirements",
+        "topic": "mandatory_matches"
+      },
+      {
+        "text": "fewer mandatory requirements missing relevant evidence",
+        "topic": "mandatory_gap_count"
+      },
+      {
+        "text": "fewer unknown or out-of-scope answers",
+        "topic": "unknown_count"
+      },
+      {
+        "text": "fewer potential conflicts with mandatory requirements",
+        "topic": "possible_conflicts"
+      }
+    ],
+    "related_context": [
+      {
+        "related": [
+          "network-interaction-without-copy-transfer-falls-outside-conveying-definition",
+          "offer-modified-version-corresponding-source-to-interacting-remote-users"
+        ],
+        "topic": "network_source_offer"
+      },
+      {
+        "related": [
+          "modified-source-date-notice"
+        ],
+        "topic": "mark_changes"
+      },
+      {
+        "related": [
+          "notice-additions"
+        ],
+        "topic": "provide_license_text_with_copies"
+      },
+      {
+        "related": [
+          "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights",
+          "choose-larger-work-terms-while-complying-with-mpl-for-covered-software"
+        ],
+        "topic": "reciprocity_file"
+      }
+    ],
+    "silence_topics": [
+      {
+        "text": "a grant of patent rights",
+        "topic": "patent_grant"
+      },
+      {
+        "text": "marking changed files",
+        "topic": "mark_changes"
+      },
+      {
+        "text": "using names in promotions",
+        "topic": "promotional_name_use"
+      },
+      {
+        "text": "use of trademarks",
+        "topic": "trademark_use"
+      },
+      {
+        "text": "providing source code",
+        "topic": "source_disclosure"
+      },
+      {
+        "text": "offering source code to network users",
+        "topic": "network_source_offer"
+      },
+      {
+        "text": "licensing the combined work under the same terms",
+        "topic": "reciprocity_work"
+      },
+      {
+        "text": "licensing modified files under the same terms",
+        "topic": "reciprocity_file"
+      },
+      {
+        "text": "termination for breach",
+        "topic": "termination_for_breach"
+      },
+      {
+        "text": "a commercial revenue threshold",
+        "topic": "commercial_revenue_threshold"
+      },
+      {
+        "text": "providing a coverage statement",
+        "topic": "provide_coverage_statement"
+      },
+      {
+        "text": "reinstatement after correcting a breach",
+        "topic": "reinstatement_after_cure"
+      },
+      {
+        "text": "the choice of governing law",
+        "topic": "governing_law"
+      },
+      {
+        "text": "a special exception",
+        "topic": "special_exception"
+      }
+    ],
+    "version_questions": [
+      {
+        "text": "Has a designated proxy publicly accepted a specific future version?",
+        "topic": "proxy-version-acceptance"
+      },
+      {
+        "text": "What if the notice gives no version number?",
+        "topic": "unnumbered-version-choice"
+      },
+      {
+        "text": "Can you choose a later revision?",
+        "topic": "software-later-revision-election"
+      },
+      {
+        "text": "Which versions does the notice allow?",
+        "topic": "version-election"
+      }
+    ]
+  },
+  "conditionalReviews": {
+    "ai_training": "Clarify whether the condition covers code, data, or both and how recipients can tell which training activities qualify.",
+    "commercial_use": "Specify who qualifies for commercial use, how recipients can check eligibility, and what happens if they stop qualifying.",
+    "patent_grant": "Identify whose patent claims are covered, which uses qualify, and when recipients could lose permission.",
+    "reciprocity_file": "Identify which changed files must keep these terms and check for conflicting obligations on those files.",
+    "reciprocity_work": "Define the boundary of the combined work and check whether other components can be distributed on the requested terms.",
+    "termination_for_breach": "Describe the breach, how recipients receive notice, when rights end, and whether a correction can preserve them.",
+    "trademark_use": "Name the marks, who can authorize their use, and which uses need separate permission."
+  },
+  "conditionalSupport": {
+    "duty": [
+      "attribution",
+      "notice-obligation",
+      "reciprocity",
+      "source-disclosure"
+    ],
+    "grant": [
+      "patent-grant",
+      "permission"
+    ]
+  },
+  "contextLabels": {
+    "contributor-version": "A version containing a contributor's changes",
+    "covered-source": "Source code covered by this license",
+    "redistribute-source": "Sharing source code",
+    "use-contributor-version": "Using a version containing a contributor's changes"
+  },
+  "contextOrder": {
+    "activity": 0,
+    "material": 1
+  },
+  "contextQuestions": {
+    "activity": "Which activity does your requirement concern?",
+    "expression": "Which exact license edition concerns your requirement?",
+    "material": "Which material does your requirement concern?"
+  },
+  "contextTerms": {
+    "acceptance-and-sublicensing": [
+      "condition",
+      "conditional"
+    ],
+    "additional-secondary-license-distribution-for-eligible-covered-software-in-a-larger-work": [
+      "permission",
+      "conditional"
+    ],
+    "brand-rights": [
+      "condition",
+      "conditional"
+    ],
+    "choose-larger-work-terms-while-complying-with-mpl-for-covered-software": [
+      "permission",
+      "conditional"
+    ],
+    "combined-work-terms": [
+      "condition",
+      "conditional"
+    ],
+    "contribution-terms": [
+      "condition",
+      "conditional"
+    ],
+    "contributor-identity": [
+      "condition",
+      "conditional"
+    ],
+    "copy-fees-and-recipients": [
+      "condition",
+      "conditional"
+    ],
+    "copyright-duration": [
+      "permission",
+      "conditional"
+    ],
+    "damages-coverage": [
+      "liability-limitation",
+      "conditional"
+    ],
+    "default-warranty": [
+      "warranty-disclaimer",
+      "conditional"
+    ],
+    "derivative-boundary": [
+      "condition",
+      "conditional"
+    ],
+    "designated-place-source-access": [
+      "condition",
+      "conditional"
+    ],
+    "discriminatory-patent-arrangement": [
+      "restriction",
+      "prohibited"
+    ],
+    "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights": [
+      "reciprocity",
+      "required"
+    ],
+    "forward-source-offer": [
+      "condition",
+      "conditional"
+    ],
+    "geographical-distribution-limit": [
+      "permission",
+      "conditional"
+    ],
+    "gplv3-retained-on-gpl-part-and-agpl-network-rules-apply-to-combination": [
+      "condition",
+      "conditional"
+    ],
+    "incidental-peer-receipt": [
+      "permission",
+      "conditional"
+    ],
+    "include-corresponding-source-of-gplv3-work-incorporated-through-section-13": [
+      "source-disclosure",
+      "required"
+    ],
+    "incorporation-permission-request": [
+      "condition",
+      "conditional"
+    ],
+    "installation-information": [
+      "condition",
+      "conditional"
+    ],
+    "knowing-patent-reliance": [
+      "condition",
+      "conditional"
+    ],
+    "legal-impediments": [
+      "condition",
+      "conditional"
+    ],
+    "library-header-material": [
+      "condition",
+      "conditional"
+    ],
+    "library-input-dependency": [
+      "condition",
+      "conditional"
+    ],
+    "library-relinking": [
+      "condition",
+      "conditional"
+    ],
+    "library-version-choice": [
+      "condition",
+      "conditional"
+    ],
+    "license-document": [
+      "condition",
+      "conditional"
+    ],
+    "litigation-forum": [
+      "condition",
+      "conditional"
+    ],
+    "make-covered-source-available-and-inform-executable-recipients-under-section-3-2-a": [
+      "source-disclosure",
+      "required"
+    ],
+    "modified-interface-notices": [
+      "condition",
+      "conditional"
+    ],
+    "modified-source-date-notice": [
+      "notice-obligation",
+      "required"
+    ],
+    "network-interaction-without-copy-transfer-falls-outside-conveying-definition": [
+      "explicit-absence",
+      "conditional"
+    ],
+    "noncompliance-reinstatement": [
+      "condition",
+      "conditional"
+    ],
+    "notice-additions": [
+      "permission",
+      "conditional"
+    ],
+    "notice-content": [
+      "notice-obligation",
+      "conditional"
+    ],
+    "offer-modified-version-corresponding-source-to-interacting-remote-users": [
+      "source-disclosure",
+      "required"
+    ],
+    "organizational-scope": [
+      "condition",
+      "conditional"
+    ],
+    "patent-acts": [
+      "patent-grant",
+      "conditional"
+    ],
+    "patent-arrangement-scope": [
+      "condition",
+      "conditional"
+    ],
+    "patent-litigation-termination": [
+      "condition",
+      "conditional"
+    ],
+    "peer-source-directions": [
+      "condition",
+      "conditional"
+    ],
+    "physical-object-code-source-option": [
+      "source-disclosure",
+      "required"
+    ],
+    "preserve-substance-of-covered-source-license-notices-subject-to-factual-correction": [
+      "restriction",
+      "prohibited"
+    ],
+    "promotional-names": [
+      "condition",
+      "conditional"
+    ],
+    "reuse-and-sale": [
+      "condition",
+      "conditional"
+    ],
+    "running-and-contractors": [
+      "condition",
+      "conditional"
+    ],
+    "secondary-and-later-versions": [
+      "condition",
+      "conditional"
+    ],
+    "selective-patent-extension": [
+      "condition",
+      "conditional"
+    ],
+    "side-by-side-libraries": [
+      "condition",
+      "conditional"
+    ],
+    "source-contents": [
+      "condition",
+      "conditional"
+    ],
+    "source-format": [
+      "condition",
+      "conditional"
+    ],
+    "supplementary-terms": [
+      "condition",
+      "conditional"
+    ],
+    "support-responsibility": [
+      "condition",
+      "conditional"
+    ],
+    "technological-measures": [
+      "condition",
+      "conditional"
+    ],
+    "verbatim-copy-notices": [
+      "condition",
+      "conditional"
+    ],
+    "voluntary-support": [
+      "permission",
+      "conditional"
+    ],
+    "whole-work-and-aggregation": [
+      "condition",
+      "conditional"
+    ],
+    "written-source-offer": [
+      "condition",
+      "conditional"
+    ]
+  },
+  "contradictions": [
+    {
+      "id": "use-commercial",
+      "message": "Commercial use is a form of use, but general use is prohibited.",
+      "terms": [
+        {
+          "attribute": "use_software",
+          "states": [
+            "prohibit"
+          ]
+        },
+        {
+          "attribute": "commercial_use",
+          "states": [
+            "conditional",
+            "permit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use-competing-product",
+      "message": "Use in a competing product is allowed while general use is prohibited.",
+      "terms": [
+        {
+          "attribute": "use_software",
+          "states": [
+            "prohibit"
+          ]
+        },
+        {
+          "attribute": "competing_product_use",
+          "states": [
+            "conditional",
+            "permit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use-hosted-service",
+      "message": "Running the software as a service is allowed while general use is prohibited.",
+      "terms": [
+        {
+          "attribute": "use_software",
+          "states": [
+            "prohibit"
+          ]
+        },
+        {
+          "attribute": "hosted_service_use",
+          "states": [
+            "conditional",
+            "permit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modify-share",
+      "message": "Sharing modified versions is allowed while modification is prohibited.",
+      "terms": [
+        {
+          "attribute": "modify_software",
+          "states": [
+            "prohibit"
+          ]
+        },
+        {
+          "attribute": "share_modifications",
+          "states": [
+            "conditional",
+            "permit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copyright-modification",
+      "message": "The combined copyright grant allows modification while modification is prohibited.",
+      "terms": [
+        {
+          "attribute": "copyright_grant",
+          "states": [
+            "permit"
+          ]
+        },
+        {
+          "attribute": "modify_software",
+          "states": [
+            "prohibit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copyright-source-sharing",
+      "message": "The combined copyright grant allows distribution while source sharing is prohibited.",
+      "terms": [
+        {
+          "attribute": "copyright_grant",
+          "states": [
+            "permit"
+          ]
+        },
+        {
+          "attribute": "redistribute_source",
+          "states": [
+            "prohibit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copyright-binary-sharing",
+      "message": "The combined copyright grant allows distribution while binary sharing is prohibited.",
+      "terms": [
+        {
+          "attribute": "copyright_grant",
+          "states": [
+            "permit"
+          ]
+        },
+        {
+          "attribute": "redistribute_binary",
+          "states": [
+            "prohibit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "binary-source",
+      "message": "Source disclosure is required for binary sharing while binary sharing is prohibited.",
+      "terms": [
+        {
+          "attribute": "redistribute_binary",
+          "states": [
+            "prohibit"
+          ]
+        },
+        {
+          "attribute": "source_disclosure",
+          "states": [
+            "conditional",
+            "require"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "termination-reinstatement",
+      "message": "Reinstatement is requested but termination is deliberately omitted.",
+      "terms": [
+        {
+          "attribute": "termination_for_breach",
+          "states": [
+            "explicit_absence"
+          ]
+        },
+        {
+          "attribute": "reinstatement_after_cure",
+          "states": [
+            "conditional",
+            "permit",
+            "require"
+          ]
+        }
+      ]
+    }
+  ],
+  "edition": "1.2.0",
+  "expressDuties": {
+    "liability_limit": "liability-limitation",
+    "warranty_disclaimer": "warranty-disclaimer"
+  },
+  "expressGrants": [
+    "patent_grant",
+    "trademark_use"
+  ],
+  "followupPercent": {
+    "proximity": 95,
+    "unlock_weight": 50
+  },
+  "limitations": [
+    "This policy does not select claims, settle ambiguous applicability, grant rights, or establish compatibility.",
+    "An unknown answer provides no negative evidence. Conditional matches remain separate."
+  ],
+  "modalities": {
+    "conditional": [
+      "conditional"
+    ],
+    "explicit_absence": [
+      "conditional"
+    ],
+    "inapplicable": [
+      "conditional"
+    ],
+    "not_addressed": [
+      "conditional"
+    ],
+    "permit": [
+      "permitted"
+    ],
+    "prohibit": [
+      "prohibited"
+    ],
+    "require": [
+      "required"
+    ],
+    "unresolved": [
+      "conditional"
+    ]
+  },
+  "navigate": {
+    "commercial_use": [
+      "commercial_redistribution",
+      "redistribute_binary"
+    ],
+    "share_modifications": [
+      "modify_software",
+      "redistribute_source",
+      "redistribute_binary"
+    ],
+    "use_software": [
+      "patent_grant"
+    ]
+  },
+  "negativePredicates": {
+    "explicit_absence": "explicit-absence",
+    "prohibit": "restriction"
+  },
+  "networkReferences": {
+    "gnu-gpl-3.0": "gnu-gpl3-complete-20261216-network-source-offer-source-term",
+    "gnu-lgpl-3.0": "prj-src-lgpl-3-0-complete-20261217-network-source-offer-source-term"
+  },
+  "noticeTemplate": {
+    "input": "Copyright (c) <year> <copyright holders>",
+    "mode": "mit-notice",
+    "outputPrefix": "Copyright (c) "
+  },
+  "overviewDimensions": [
+    "copyright_grant",
+    "exceptions",
+    "modification",
+    "notices",
+    "patent_grant",
+    "reciprocity",
+    "source_availability",
+    "termination",
+    "trademark",
+    "warranty"
+  ],
+  "packageReview": [
+    {
+      "attribute": "warranty_disclaimer",
+      "concern": "which promises about the software the offeror intends to exclude"
+    },
+    {
+      "attribute": "liability_limit",
+      "concern": "which losses the recipient might have to bear"
+    }
+  ],
+  "partyMismatch": {
+    "activities": {
+      "private-evaluation": "original-private-v2-evaluation-authority",
+      "private-internal": "original-private-v2-internal-authority",
+      "private-recipient-group-operations": "trial-group-operations-authority"
+    },
+    "holder": "requesting-individual-owner-to-rights-held",
+    "notice": "You selected an individual rights holder. This confirmation refers to both organizations. Check the offeror, the recipient organization and who has authority to grant rights. If the statement is inaccurate or uncertain, choose 'cannot_confirm'.",
+    "wording": "both organizations"
+  },
+  "patterns": {
+    "empty": "both_missing",
+    "equal": "same_recorded_pattern",
+    "missing": "evidence_gap",
+    "other": "different_conditions",
+    "scope": "different_scopes",
+    "value": "different_states",
+    "views": [
+      [
+        "name",
+        "candidate_name_only_in_wording"
+      ],
+      [
+        "identifier",
+        "candidate_name_only_in_wording"
+      ],
+      [
+        3,
+        "different_statements_or_limits"
+      ],
+      [
+        "conditions",
+        "different_statements_or_limits"
+      ]
+    ]
+  },
+  "predicateStates": {
+    "attribution": [
+      "conditional",
+      "require"
+    ],
+    "condition": [
+      "conditional",
+      "require"
+    ],
+    "explicit-absence": [
+      "explicit_absence",
+      "inapplicable",
+      "not_addressed"
+    ],
+    "liability-limitation": [
+      "conditional",
+      "require"
+    ],
+    "notice-obligation": [
+      "conditional",
+      "require"
+    ],
+    "partial-coverage": [
+      "not_addressed",
+      "unresolved"
+    ],
+    "patent-grant": [
+      "conditional",
+      "permit"
+    ],
+    "permission": [
+      "conditional",
+      "permit"
+    ],
+    "reciprocity": [
+      "conditional",
+      "require"
+    ],
+    "restriction": [
+      "conditional",
+      "prohibit"
+    ],
+    "source-disclosure": [
+      "conditional",
+      "require"
+    ],
+    "textual-omission": [
+      "not_addressed"
+    ],
+    "warranty-disclaimer": [
+      "conditional",
+      "require"
+    ]
+  },
+  "protectionTopics": [
+    "warranty_disclaimer",
+    "liability_limit",
+    "patent_grant",
+    "termination_for_breach",
+    "reinstatement_after_cure"
+  ],
+  "questionWeightsTenths": {
+    "difficulty_weight": 3,
+    "missing_weight": 2,
+    "scoped_weight": 1,
+    "singleton_weight": 1
+  },
+  "rank": [
+    [
+      "mandatory_matches",
+      -1
+    ],
+    [
+      "preference_matches",
+      -1
+    ],
+    [
+      "preference_conflicts",
+      1
+    ],
+    [
+      "unknown_count",
+      1
+    ]
+  ],
+  "recommend": {
+    "all": [
+      {
+        "input": "substantive"
+      },
+      {
+        "input": "uniqueLeader"
+      },
+      {
+        "not": [
+          {
+            "input": "uncertain"
+          }
+        ]
+      },
+      {
+        "not": [
+          {
+            "input": "archive"
+          }
+        ]
+      }
+    ]
+  },
+  "related": {
+    "attribute": "network_source_offer",
+    "claims": [
+      "gnu-gpl3-context-supplementary-terms",
+      "gnu-gpl3-context-supplementary-terms-permissions"
+    ],
+    "edition": "gnu-gpl-3.0",
+    "identifier": "AGPL-3.0-only",
+    "revision": 1,
+    "topic": "supplementary-terms"
+  },
+  "schema": "software-commons/license-interpretation-1",
+  "scopeMetadata": [
+    "authority",
+    "edition",
+    "licensing-attribute",
+    "provenance",
+    "revision",
+    "source-artifact",
+    "source-commit",
+    "source-revision",
+    "wiki-revision"
+  ],
+  "scopeReviews": [
+    {
+      "id": "hosting",
+      "message": "You barred hosted use but requested a network source offer. Which operators may host the software, and when should they offer source to users?",
+      "minimum": 1,
+      "restrictions": [
+        "hosted_service_use"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "network_source_offer"
+    },
+    {
+      "id": "network-sharing",
+      "message": "You restricted sharing source or changed versions but requested a network source offer. Which version should remote users receive, and who may supply it under those limits?",
+      "minimum": 1,
+      "restrictions": [
+        "redistribute_source",
+        "share_modifications"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "network_source_offer"
+    },
+    {
+      "id": "commercial",
+      "message": "You barred commercial use but allowed some commercial distribution. May a distributor sell copies even when customers cannot use them commercially?",
+      "minimum": 1,
+      "restrictions": [
+        "commercial_use"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "commercial_redistribution"
+    },
+    {
+      "id": "source",
+      "message": "You barred source sharing but requested source access for recipients of binaries. Who can provide the source, and how may recipients obtain it?",
+      "minimum": 1,
+      "restrictions": [
+        "redistribute_source"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "source_disclosure"
+    },
+    {
+      "id": "changes",
+      "message": "You restricted making or sharing changes but requested a change notice. Who may share a changed version and when should the notice accompany it?",
+      "minimum": 1,
+      "restrictions": [
+        "modify_software",
+        "share_modifications"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "mark_changes"
+    },
+    {
+      "id": "changed-files",
+      "message": "You restricted making or sharing changes but requested same-license terms for changed files. Which distributions should trigger that duty?",
+      "minimum": 1,
+      "restrictions": [
+        "modify_software",
+        "share_modifications"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "reciprocity_file"
+    },
+    {
+      "id": "commercial-copies",
+      "message": "You barred both source and binary sharing. What form of the software should recipients be able to distribute in a commercial product?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "commercial_redistribution"
+    },
+    {
+      "id": "modified-copies",
+      "message": "You barred both source and binary sharing. How should recipients be able to share a changed version?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "share_modifications"
+    },
+    {
+      "id": "copyright-notices",
+      "message": "You barred both source and binary sharing. On which permitted copies should recipients keep the original copyright notices?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "preserve_copyright_notice"
+    },
+    {
+      "id": "author-credit",
+      "message": "You barred both source and binary sharing. When may recipients share the software and where should they credit the authors?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "give_attribution"
+    },
+    {
+      "id": "notice-attributions",
+      "message": "You barred both source and binary sharing. Which distributors may pass on copies with the supplied attribution notices?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "carry_notice_attributions"
+    },
+    {
+      "id": "distributed-changes",
+      "message": "You barred both source and binary sharing. What form of a changed version may recipients share with a description of their changes?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "mark_changes"
+    },
+    {
+      "id": "distributed-files",
+      "message": "You barred both source and binary sharing. How may recipients distribute changed files under the same license?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "reciprocity_file"
+    },
+    {
+      "id": "combined-work",
+      "message": "You barred both source and binary sharing. Which recipients can share a combined program, and when must they apply the same license to the whole program?",
+      "minimum": 2,
+      "restrictions": [
+        "redistribute_source",
+        "redistribute_binary"
+      ],
+      "states": [
+        "conditional",
+        "require"
+      ],
+      "target": "reciprocity_work"
+    },
+    {
+      "id": "training",
+      "message": "You barred ordinary use but allowed some AI training. May trainers run the software, or may they only process its contents as training material?",
+      "minimum": 1,
+      "restrictions": [
+        "use_software"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "ai_training"
+    },
+    {
+      "id": "promotion-marks",
+      "message": "You barred promotion using authors’ or copyright holders’ names. Which other names or marks may recipients use to promote a derived product?",
+      "minimum": 1,
+      "restrictions": [
+        "promotional_name_use"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "trademark_use"
+    },
+    {
+      "id": "promotion-names",
+      "message": "You barred use of names or marks to promote a derived product. May recipients use authors’ names only for the original software, or also for derived products?",
+      "minimum": 1,
+      "restrictions": [
+        "trademark_use"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "promotional_name_use"
+    },
+    {
+      "id": "copyright-changes",
+      "message": "You barred sharing changed versions. Does the right to distribute under your copyright grant cover only unmodified copies?",
+      "minimum": 1,
+      "restrictions": [
+        "share_modifications"
+      ],
+      "states": [
+        "conditional",
+        "permit"
+      ],
+      "target": "copyright_grant"
+    }
+  ],
+  "source": "3c6b6f3dabee56d0333a47b8e7c81a08fcd6d2cd",
+  "tier": {
+    "if": [
+      {
+        "input": "conflict"
+      },
+      {
+        "const": "excluded"
+      },
+      {
+        "if": [
+          {
+            "not": [
+              {
+                "input": "substantive"
+              }
+            ]
+          },
+          {
+            "const": "unassessed"
+          },
+          {
+            "if": [
+              {
+                "any": [
+                  {
+                    "input": "unknown"
+                  },
+                  {
+                    "input": "mandatoryGap"
+                  }
+                ]
+              },
+              {
+                "const": "unresolved"
+              },
+              {
+                "if": [
+                  {
+                    "input": "conditional"
+                  },
+                  {
+                    "const": "conditional"
+                  },
+                  {
+                    "if": [
+                      {
+                        "not": [
+                          {
+                            "input": "supported"
+                          }
+                        ]
+                      },
+                      {
+                        "const": "preference_conflict"
+                      },
+                      {
+                        "const": "demonstrated"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tierOrder": {
+    "conditional": 1,
+    "demonstrated": 0,
+    "excluded": 5,
+    "preference_conflict": 3,
+    "unassessed": 4,
+    "unresolved": 2
+  },
+  "unresolved": [
+    "unknown",
+    "inapplicable"
+  ],
+  "version": "1.0.0",
+  "versionElections": [
+    "choose-gplv2-or-fsf-published-later-version",
+    "elect-agplv3-or-a-later-fsf-published-agpl-version",
+    "proxy-version-acceptance",
+    "software-later-revision-election",
+    "stated-later-edition-election",
+    "stated-later-library-edition-election",
+    "unnumbered-version-choice",
+    "version-election"
+  ],
+  "wordingSearch": {
+    "mark_changes": {
+      "phrases": [
+        "changed-file notice",
+        "notice identifying that file as changed"
+      ],
+      "wholeWords": false
+    },
+    "patent_grant": {
+      "phrases": [
+        "patent",
+        "patents"
+      ],
+      "wholeWords": true
+    },
+    "promotional_name_use": {
+      "phrases": [
+        "name for promotion",
+        "names for promotion",
+        "name or marks for promotion",
+        "names or marks for promotion"
+      ],
+      "wholeWords": true
+    },
+    "trademark_use": {
+      "phrases": [
+        "trademark",
+        "trademarks",
+        "trade mark",
+        "trade marks",
+        "trade-mark",
+        "trade-marks",
+        "marks for promotion"
+      ],
+      "wholeWords": true
+    }
+  }
+}

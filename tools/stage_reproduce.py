@@ -4,10 +4,9 @@ import argparse
 from pathlib import Path
 import sys
 
-from .distribution import validate_build_destination
 from .records import Catalog, DataError, ROOT, encode, require
-from .li_install import InstallError, write_license
-from .stage_release import stage_pair
+from .atomic_file import InstallError, write_license
+from .stage_release import _check_request, _preflight_output, _recheck_staged_files, _stage_pair
 
 
 def main(argv=None):
@@ -24,17 +23,27 @@ def main(argv=None):
         request = args.second_request.resolve()
         require(request not in {args.first.resolve(), args.second.resolve()},
                 "release request must be separate from both ZIP replicas")
-        validate_build_destination(args.root, request)
-        require(not args.second_request.exists() and not args.second_request.is_symlink(),
-                "release request output already exists")
-        write_license(args.second_request, b"", dry_run=True)
-        first, second = stage_pair(
+        _preflight_output(args.root, args.second_request)
+        first, second, deadline, states = _stage_pair(
             Catalog(args.root), args.policy, args.first, args.second, args.base, schema=args.schema,
         )
-        write_license(args.second_request, encode(second))
+
+        def verify_inputs(_):
+            _check_request(args.policy, deadline)
+            _recheck_staged_files(states)
+
+        payload = encode(first)
+
+        def finish():
+            # Keep the new request under the writer's rollback guard until both
+            # replicas pass the final checks and the other request is delivered.
+            verify_inputs(None)
+            require(sys.stdout.buffer.write(payload) == len(payload), "incomplete first release request")
+            sys.stdout.buffer.flush()
+
+        write_license(args.second_request, encode(second), before_publish=verify_inputs, after_publish=finish)
     except (DataError, InstallError, OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(1, f"stage reproduction: {error}\n")
-    sys.stdout.buffer.write(encode(first))
 
 
 if __name__ == "__main__":

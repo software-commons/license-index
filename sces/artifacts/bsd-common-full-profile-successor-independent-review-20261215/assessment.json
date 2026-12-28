@@ -1,0 +1,58 @@
+{
+  "schema": "software-commons/bsd-full-profile-successor-independent-assessment-v1",
+  "frozen_research_commit": "6137bff5fc5cb104e5e6a0e0d7103f8643b5f00f",
+  "execution": "01a27795-a59b-7b82-8fc9-1464d4bc4130",
+  "started": "2026-12-15T02:45:37Z",
+  "completed": "2026-12-15T02:50:26Z",
+  "fetches_this_execution": 2,
+  "source_sha256": {
+    "BSD-2-Clause": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+    "BSD-3-Clause": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a"
+  },
+  "claims_reviewed": 26,
+  "matrix_cells": 66,
+  "supported_cells": 17,
+  "unresolved_cells": 49,
+  "negative_checks": 49,
+  "bounded_absence_candidates": 24,
+  "interpretive_overlaps": 25,
+  "projection": {
+    "kind": "in-memory-prospective-not-publication",
+    "exact_claim_revisions": 34,
+    "candidate_attribute_fact_counts": {
+      "BSD-2-Clause": 8,
+      "BSD-3-Clause": 9
+    },
+    "coverage": {
+      "BSD-2-Clause": {
+        "liability_limit": 1,
+        "modify_software": 1,
+        "preserve_copyright_notice": 1,
+        "share_modifications": 1,
+        "use_software": 1,
+        "warranty_disclaimer": 1,
+        "redistribute_binary": 1,
+        "redistribute_source": 1
+      },
+      "BSD-3-Clause": {
+        "liability_limit": 1,
+        "modify_software": 1,
+        "preserve_copyright_notice": 1,
+        "promotional_name_use": 1,
+        "share_modifications": 1,
+        "use_software": 1,
+        "warranty_disclaimer": 1,
+        "redistribute_binary": 1,
+        "redistribute_source": 1
+      }
+    },
+    "rejected": []
+  },
+  "limits": [
+    "No work adoption established",
+    "No selection or release qualification performed",
+    "No commercial, hosted, AI, patent, trademark, compatibility, enforceability or compliance conclusion"
+  ],
+  "wall_seconds": 3.164,
+  "cpu_seconds": 3.094
+}

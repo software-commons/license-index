@@ -1,0 +1,54 @@
+{
+  "active_base": "ad661bb702c9a6f2d0aeed9b71e965b5f857ba21",
+  "addition_count": 65,
+  "correction": "Restore the scope prefix and second exclusion from the active predecessor. Restore the possessive in the ngrep limitation against the recorded lifecycle decision. Retain later qualifications, limitations and the revised exclusion for superseded findings.",
+  "historical_candidate": "f4f3033d9238199c92c8bb133db66d12332d36ad",
+  "historical_reports": [
+    {
+      "path": "sces/releases/adaptive-attribute-reference-0-2-72/qualification.json",
+      "sha256": "788d664cb03c41689ad3164a7a1c3ab00a8c837c142a23a11e0ece5268d4cf00",
+      "version": "0.2.72"
+    },
+    {
+      "path": "sces/releases/adaptive-attribute-reference-0-2-73/qualification.json",
+      "sha256": "997d835d5631b5532c794d80f9a6b83263800266842196613a806e4f1f4f7a20",
+      "version": "0.2.73"
+    },
+    {
+      "path": "sces/releases/adaptive-attribute-reference-0-2-74/qualification.json",
+      "sha256": "2d2b9143fe828daff390f0c20d69426792977bb7c1f181f046b5de8626c43181",
+      "version": "0.2.74"
+    },
+    {
+      "path": "sces/releases/adaptive-source-group-0-2-75/qualification.json",
+      "sha256": "1b5093309b62b4f0ec7f0629fd20c343e507782115cfdcd173bf792915493830",
+      "version": "0.2.75"
+    },
+    {
+      "path": "sces/releases/adaptive-isc-reference-0-2-76/qualification.json",
+      "sha256": "54f332f5a25d8f53c2cf949a76072d4296e58f7a9f01c90a56f31c2e5c3114e5",
+      "version": "0.2.76"
+    },
+    {
+      "path": "sces/releases/adaptive-mapping-0-2-77/qualification.json",
+      "sha256": "b6ccac0c1e2a3efea7230e68a6f1364b88040b025c6e8036562e9922fd92d347",
+      "version": "0.2.77"
+    },
+    {
+      "path": "sces/releases/adaptive-normalization-0-2-78/qualification.json",
+      "sha256": "20cee3ccf83d68815d0dfc75be6353e6f79498ff7dfe158eeafd5bdc982c8aef",
+      "version": "0.2.78"
+    }
+  ],
+  "historical_selection_sha256": "3ec957088a2e8cf8a0ef0df017f386f8831520baa5e21ac744209f6198eac718",
+  "metadata_sha256": "bb204cfffb8142e8f91d844926fc787475b042455e39917e67271eb52d1b5934",
+  "previous_report": {
+    "path": "sces/releases/adaptive-direct-corrected-0-2-76/qualification.json",
+    "sha256": "d2525629815b5ee71f51935e52cac16ef5fe4c49677b5c3c29c0d53fd1620ab0"
+  },
+  "reference": "docs/decisions/five-project-notices-lifecycle-2026-11-28.md",
+  "release": "adaptive-normalization-corrected-0-2-78",
+  "removed": [],
+  "scope": "Add the independently recorded findings for the mapping stage without changing the direct predecessor claims.",
+  "status": "Proposed successor. The historical candidate reports remain unselected."
+}

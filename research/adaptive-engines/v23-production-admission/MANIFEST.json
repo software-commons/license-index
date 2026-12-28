@@ -1,0 +1,240 @@
+{
+  "implementation": [
+    {
+      "path": "tools/clause_library.py",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47"
+    },
+    {
+      "path": "tools/clause_records.py",
+      "sha256": "ac41e483adba19c700d29f03909b209c9605c48707b20706af18d4f91696bbf7"
+    },
+    {
+      "path": "tools/generation_engine.py",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203"
+    },
+    {
+      "path": "schemas/domain/generated-license-spec-v1.schema.json",
+      "sha256": "b65486862d77a30db9a9f1c92e4a98bfd5171eb1255ac974d35b4a3cea896899"
+    }
+  ],
+  "implementation_commit": "29355a69102108af9c609016d68b610724ec8202",
+  "input_commit": "07af823a4a56d7431e6a3a2636d69923e0bc131d",
+  "limits": [
+    "This projection is not a selected SCES release or production clause catalog.",
+    "Canonical byte changes require a new exact production integrity and independent review binding.",
+    "Three clause-reuse claims retain the unresolved external wording-rights prerequisite."
+  ],
+  "method": "Parse each frozen research JSON object and serialize it with pinned tools.records.encode; retain identical parsed fields and qualification references, then assemble through tools.clause_records.",
+  "predecessor": {
+    "path": "research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+    "sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+  },
+  "records_and_rules": [
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-coverage.json",
+      "canonical_sha256": "f44aa46d3d39a57df30cfcfa2511393018fdc7aa8b8ca9c2789f7c0720582fc0",
+      "id": "original-minimal-v23-coverage",
+      "production_path": "licensing/clauses/records/original-minimal-v23-coverage.json",
+      "qualifications": {
+        "composition": {
+          "id": "original-minimal-v23-full-coverage-composition",
+          "kind": "claim",
+          "revision": 1
+        },
+        "meaning": [
+          {
+            "id": "original-minimal-v23-full-coverage-statement-meaning",
+            "kind": "claim",
+            "revision": 1
+          }
+        ],
+        "reuse": {
+          "id": "original-minimal-v23-full-coverage-reuse",
+          "kind": "claim",
+          "revision": 1
+        }
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+      "research_sha256": "2829b9d5f17ca286dfe1933510c7ecd9fbedf13d6c409fe1e963ca60152da3dc",
+      "section": "records"
+    },
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-grant.json",
+      "canonical_sha256": "2c4dd902dd63f5f322a1a24e49f8dfe0e50e6e43b6f959aa0e563d5f59504307",
+      "id": "original-minimal-v23-grant",
+      "production_path": "licensing/clauses/records/original-minimal-v23-grant.json",
+      "qualifications": {
+        "composition": {
+          "id": "original-minimal-v23-full-grant-composition",
+          "kind": "claim",
+          "revision": 1
+        },
+        "meaning": [
+          {
+            "id": "original-minimal-v23-full-grant-use-software-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-commercial-use-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-commercial-redistribution-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-modify-software-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-share-modifications-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-redistribute-source-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-redistribute-binary-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-copyright-grant-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-provide-coverage-statement-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-grant-provide-license-text-with-copies-meaning",
+            "kind": "claim",
+            "revision": 1
+          }
+        ],
+        "reuse": {
+          "id": "original-minimal-v23-full-grant-reuse",
+          "kind": "claim",
+          "revision": 1
+        }
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+      "research_sha256": "b6c54df8b2bd970a58426ba8d03fd5336acf8043c11c145acbacb961bc58b583",
+      "section": "records"
+    },
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+      "canonical_sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
+      "id": "original-minimal-v23-risk",
+      "production_path": "licensing/clauses/records/original-minimal-v23-risk.json",
+      "qualifications": {
+        "composition": {
+          "id": "original-minimal-v23-full-risk-composition",
+          "kind": "claim",
+          "revision": 1
+        },
+        "meaning": [
+          {
+            "id": "original-minimal-v23-full-risk-warranty-disclaimer-meaning",
+            "kind": "claim",
+            "revision": 1
+          },
+          {
+            "id": "original-minimal-v23-full-risk-liability-limit-meaning",
+            "kind": "claim",
+            "revision": 1
+          }
+        ],
+        "reuse": {
+          "id": "original-minimal-v23-full-risk-reuse",
+          "kind": "claim",
+          "revision": 1
+        }
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+      "research_sha256": "cfc95cc89c8c2b19d008fdbfc195d2f5d7d0a9131459c13f295023b5d2fc01d6",
+      "section": "records"
+    },
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-attestation.json",
+      "canonical_sha256": "50caa90772428c52dd46255b60544947c59c8487096e6021874ff5c5cb379e12",
+      "id": "original-minimal-v23-authority-attestation",
+      "production_path": "licensing/clauses/rules/original-minimal-v23-authority-attestation.json",
+      "qualifications": {
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-attestation-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+      "research_sha256": "21d3aa1ded7e0e2dfd05c4631bb5d1642d7270423284ce473de1237c9f1b074f",
+      "section": "rules"
+    },
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
+      "canonical_sha256": "53ccfadc3ca2bb28c928878148b420fc1fa7edca19aedd6b049b6e1b4fdff1b7",
+      "id": "original-minimal-v23-authority-review",
+      "production_path": "licensing/clauses/rules/original-minimal-v23-authority-review.json",
+      "qualifications": {
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-review-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+      "research_sha256": "ecf5837ba6b0eafd5bbc1cd735f465a4b1594a1780b005ae10577ef4d8b14f6b",
+      "section": "rules"
+    },
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+      "canonical_sha256": "8c77df3c0096e6fb10e5e26669adada1160664f24d2e95ee4be022045b610bf1",
+      "id": "original-minimal-v23-coverage-required",
+      "production_path": "licensing/clauses/rules/original-minimal-v23-coverage-required.json",
+      "qualifications": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+      "research_sha256": "3f62eaa2c30a79e26e8babc9576d3bf48752ea371f98d19cec68e985c01078f0",
+      "section": "rules"
+    },
+    {
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-whole-package.json",
+      "canonical_sha256": "8fed3fe8ca1fcbf462eeb2d85d71dbc5d7d17653b1329fa3806e4cc2e99750ab",
+      "id": "original-minimal-v23-whole-package",
+      "production_path": "licensing/clauses/rules/original-minimal-v23-whole-package.json",
+      "qualifications": {
+        "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "research_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+      "research_sha256": "eec50f9ec8915175b11bd67e7400f4ec907938a246682a24e17d99b9dfee3129",
+      "section": "rules"
+    }
+  ],
+  "schema": "software-commons/v23-production-admission-candidate-v1",
+  "source_texts": [
+    {
+      "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+      "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+      "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+      "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+    }
+  ],
+  "status": "unselected-canonical-projection"
+}

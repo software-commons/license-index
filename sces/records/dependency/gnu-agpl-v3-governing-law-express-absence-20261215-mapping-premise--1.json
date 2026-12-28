@@ -1,0 +1,16 @@
+{
+  "basis": {
+    "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim": {
+    "id": "gnu-agpl-v3-governing-law-express-absence-20261215-attribute-mapping",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "gnu-agpl-v3-governing-law-express-absence-20261215-mapping-premise",
+  "kind": "dependency",
+  "relation": "premise",
+  "revision": 1
+}
