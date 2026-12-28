@@ -64,3 +64,11 @@ and inspect every file with the fresh inspection token. Exercise omitted,
 repeated, reordered and truncated batches offline. The small trial
 fixture still requires its individual batch lines. Verify large inputs
 separately before production use.
+
+## Packaging manifest coverage
+
+Verify that a change to pyproject.toml alone enters the protected path
+inventory. Check the complete inventory against the patch before binding
+the authorization. This documentation fixture exercises evidence delivery
+and queue enforcement. Test the manifest independently with synthetic
+patches and check the full production inventory on the production target.
