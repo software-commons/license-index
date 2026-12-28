@@ -477,7 +477,7 @@ def load_knowledge(catalog, policy):
         from .distribution import validated_knowledge
         return validated_knowledge(catalog, policy)
     from .clause_records import (assemble_clause_catalog, read_clause_record_bytes)
-    from .qualification import _exact_file
+    from .qualification import _exact_file, validate_archived_discovery
     from .records import local_path
     snapshot_path = catalog.root / ARCHIVED_SNAPSHOT
     manifest_path = catalog.root / ARCHIVED_MANIFEST
@@ -522,6 +522,7 @@ def load_knowledge(catalog, policy):
     snapshot = _checked_archived_projection(
         read_licensing_json(raw), selected_claims, entities,
         binding_catalog=(bindings_raw, catalog_revision))
+    validate_archived_discovery(entities, getattr(catalog, 'candidates', {}))
     definitions = load_definitions(definitions_raw, compile_patterns=False)
     load_category_prompts(definitions_raw, compile_patterns=False)
     # Rehashed sibling manifests are only archive integrity checks. Re-run

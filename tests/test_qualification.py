@@ -638,6 +638,24 @@ class GitHistoryTests(unittest.TestCase):
         with patch("tools.qualification._validate_policy"):
             self.assertEqual(qualified(Catalog(self.root), self.root), (report, payload))
 
+    def test_archived_discovery_requires_exact_links_in_both_directions(self):
+        from tools.qualification import validate_archived_discovery
+
+        row = {**self.row, "crosswalks": [self.publisher_crosswalk()]}
+        retained = {CANDIDATE: self.lead, OTHER: dict(self.lead, id=OTHER)}
+        validate_archived_discovery([row], retained)
+        with self.assertRaisesRegex(DataError, "missing or invalid archived discovery"):
+            validate_archived_discovery([row], {})
+        with self.assertRaisesRegex(DataError, "publisher crosswalk"):
+            validate_archived_discovery([dict(row, candidate_ids=[OTHER])], retained)
+        with self.assertRaisesRegex(DataError, "has no qualified crosswalk"):
+            validate_archived_discovery([dict(row, candidate_ids=[OTHER, CANDIDATE])], retained)
+        revised = dict(self.lead, origin=dict(self.lead["origin"], name="New name"))
+        with self.assertRaisesRegex(DataError, "publisher crosswalk"):
+            validate_archived_discovery([row], {CANDIDATE: revised})
+        revised["history"] = [{"origin": self.lead["origin"]}]
+        validate_archived_discovery([row], {CANDIDATE: revised})
+
     def test_active_publisher_candidate_requires_exact_origin_and_candidate_fingerprint(self):
         crosswalk = self.publisher_crosswalk()
         for case in (

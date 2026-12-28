@@ -465,31 +465,55 @@ def _validate_discovery_links(candidate_blobs, entities, retained_candidates, re
                 require(shared, f"{identity}: frozen discovery origin is absent from the retained ledger")
                 candidates[candidate_id] = shared
 
-        unmatched = set(entity["candidate_ids"])
-        list_kind = {"license": "license", "related-instrument": "license", "exception": "exception"}.get(entity["kind"])
-        for crosswalk in entity["crosswalks"]:
-            source_list_kind = crosswalk.get("scope", {}).get("upstream-list-kind", list_kind)
-            if crosswalk["origin"] == "spdx":
-                require(source_list_kind in {"license", "exception"},
-                        f"{identity}: invalid SPDX upstream list kind")
-            matched = {
-                candidate_id for candidate_id in entity["candidate_ids"]
-                if any(_matches_discovery_crosswalk(crosswalk, candidate_id, origin, source_list_kind)
-                       for origin in candidates[candidate_id])
-            }
-            if crosswalk["origin"] == "spdx":
-                require(matched,
-                        f"{identity}: SPDX crosswalk does not match a linked frozen discovery origin: {crosswalk['key']}")
-                require(len(matched) == 1,
-                        f"{identity}: ambiguous SPDX crosswalk matches multiple linked discovery candidates: "
-                        f"{crosswalk['key']}")
-            elif crosswalk["origin"].startswith("https://") or "discovery-origin" in crosswalk.get("scope", {}):
-                require(len(matched) == 1,
-                        f"{identity}: publisher crosswalk does not match one linked frozen discovery origin: "
-                        f"{crosswalk['key']}")
-            unmatched.difference_update(matched)
-        require(not unmatched,
-                f"{identity}: discovery candidate {', '.join(sorted(unmatched))} has no qualified crosswalk for its frozen origin")
+        _validate_crosswalks(identity, entity, candidates)
+
+
+def validate_archived_discovery(entities, retained_candidates):
+    """Check both directions against retained origins without asserting Git authority."""
+    candidates = {}
+    for entity in entities:
+        identity = entity["id"]
+        for key in entity["candidate_ids"]:
+            if key in candidates:
+                continue
+            row = retained_candidates.get(key)
+            require(isinstance(row, dict) and row.get("id") == key
+                    and isinstance(row.get("history"), list),
+                    f"{identity}: missing or invalid archived discovery candidate {key}")
+            origin = row.get("origin")
+            require(isinstance(origin, dict) and origin.get("kind") in ("spdx", "publisher")
+                    and all(_text(origin.get(field)) for field in ("identifier", "name", "source")),
+                    f"{identity}: invalid archived discovery origin for {key}")
+            candidates[key] = list(_discovery_origins(row))
+        _validate_crosswalks(identity, entity, candidates, provenance="archived")
+
+
+def _validate_crosswalks(identity, entity, candidates, *, provenance="frozen"):
+    unmatched = set(entity["candidate_ids"])
+    list_kind = {"license": "license", "related-instrument": "license", "exception": "exception"}.get(entity["kind"])
+    for crosswalk in entity["crosswalks"]:
+        source_list_kind = crosswalk.get("scope", {}).get("upstream-list-kind", list_kind)
+        if crosswalk["origin"] == "spdx":
+            require(source_list_kind in {"license", "exception"},
+                    f"{identity}: invalid SPDX upstream list kind")
+        matched = {
+            candidate_id for candidate_id in entity["candidate_ids"]
+            if any(_matches_discovery_crosswalk(crosswalk, candidate_id, origin, source_list_kind)
+                   for origin in candidates[candidate_id])
+        }
+        if crosswalk["origin"] == "spdx":
+            require(matched,
+                    f"{identity}: SPDX crosswalk does not match a linked {provenance} discovery origin: {crosswalk['key']}")
+            require(len(matched) == 1,
+                    f"{identity}: ambiguous SPDX crosswalk matches multiple linked discovery candidates: "
+                    f"{crosswalk['key']}")
+        elif crosswalk["origin"].startswith("https://") or "discovery-origin" in crosswalk.get("scope", {}):
+            require(len(matched) == 1,
+                    f"{identity}: publisher crosswalk does not match one linked {provenance} discovery origin: "
+                    f"{crosswalk['key']}")
+        unmatched.difference_update(matched)
+    require(not unmatched,
+            f"{identity}: discovery candidate {', '.join(sorted(unmatched))} has no qualified crosswalk for its {provenance} origin")
 
 
 # Proposed multipart layout. The pinned policy remains the production gate.
