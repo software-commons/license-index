@@ -12,7 +12,8 @@ from .atomic_file import write_license
 from .distribution import (ARCHIVED_REPORT as REPORT, bundle_members, validate_build_destination,
                            validate_discovery, write_bundle)
 from .knowledge import (
-    ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, finding_claims, load_knowledge,
+    ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, _check_archived_vocabulary,
+    finding_claims, load_knowledge,
 )
 from .licensing_framework import ATTRIBUTE_STATES, _exact_claim_ref
 from .qualification import _exact_file, _verified_archived_claims
@@ -175,6 +176,7 @@ def _projection(members):
             and snapshot["source_commit"] == manifest["source_commit"] == report["source_commit"]
             and snapshot["qualification"] == "selected-sces",
             "the snapshot, identities and selection do not match")
+    _check_archived_vocabulary(snapshot, members[ARCHIVED_MANIFEST])
     rows = _verified_archived_claims(report, members[ARCHIVED_CLAIMS], report_raw=members[REPORT])
     premises = _premises(rows, ledger)
     del rows

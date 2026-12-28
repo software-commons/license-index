@@ -454,7 +454,20 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities, *, bind
     return snapshot
 
 
-def _archive_claims(manifest, report_raw, claims_raw):
+def _check_archived_vocabulary(snapshot, manifest_raw):
+    from .qualification import _RC2_RELEASE
+
+    if snapshot.get("revision") == _RC2_RELEASE:
+        require(snapshot.get("question_vocabulary_qualification") == "frozen-source-unselected",
+                "offline RC2 question vocabulary must remain frozen-source-unselected")
+        # The producer wrote these exact projection digests. A replacement
+        # sibling manifest cannot select different questionnaire bytes.
+        require(sha256(manifest_raw).hexdigest() ==
+                "cf1438fec12ccdf56d61848babe1a00e28e0a3d1da109becaf59c00bcac99912",
+                "offline projection differs from the pinned RC2 manifest")
+
+
+def _archive_claims(manifest, report_raw, claims_raw, *, catalog=None, entities=None):
     """Bind development observations to the selected report without granting authority."""
     from .qualification import _verified_archived_claims
     report = decode(report_raw)
@@ -468,6 +481,9 @@ def _archive_claims(manifest, report_raw, claims_raw):
     coverage = report.get("coverage")
     require(isinstance(coverage, dict) and type(coverage.get("selected")) is int
             and coverage["selected"] == len(rows), "offline report selection count differs")
+    if catalog is not None:
+        from .distribution import check_archive_selection
+        check_archive_selection(catalog, rows, entities, report=report)
     return rows
 
 
@@ -484,7 +500,7 @@ def load_knowledge(catalog, policy):
     require(snapshot_path.is_file() and manifest_path.is_file(),
             "active publication requires --policy with the pinned SCES checkout; "
             "offline bundles need a checked qualified snapshot")
-    from .distribution import ARCHIVED_REPORT, check_archive_selection
+    from .distribution import ARCHIVED_REPORT
     archive_names = (ARCHIVED_REPORT, ARCHIVED_SNAPSHOT, ARCHIVED_CLAIMS, ARCHIVED_ENTITIES,
                      ARCHIVED_MANIFEST, DEFINITIONS, BINDINGS,
                      "licensing/clauses/v1.json")
@@ -516,12 +532,16 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    selected_claims = _archive_claims(manifest, archived_bytes[ARCHIVED_REPORT], claims_raw)
-    check_archive_selection(catalog, selected_claims, entities)
+    selected_claims = _archive_claims(manifest, archived_bytes[ARCHIVED_REPORT], claims_raw,
+                                      catalog=catalog, entities=entities)
+    raw_snapshot = read_licensing_json(raw)
+    require(isinstance(raw_snapshot, dict), "invalid archived snapshot")
+    _check_archived_vocabulary(raw_snapshot, archived_bytes[ARCHIVED_MANIFEST])
     catalog_revision = decode(clause_header)["knowledge_revision"]
     snapshot = _checked_archived_projection(
-        read_licensing_json(raw), selected_claims, entities,
+        raw_snapshot, selected_claims, entities,
         binding_catalog=(bindings_raw, catalog_revision))
+    del raw_snapshot
     validate_archived_discovery(entities, getattr(catalog, 'candidates', {}))
     definitions = load_definitions(definitions_raw, compile_patterns=False)
     load_category_prompts(definitions_raw, compile_patterns=False)

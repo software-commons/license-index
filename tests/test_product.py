@@ -150,6 +150,28 @@ class ProjectionTests(unittest.TestCase):
                 _archive_claims(dict(manifest, release=changed["release"]),
                                 qualification._canonical(changed), b"[]")
 
+    def test_rc2_archived_coverage_includes_premises_and_preserves_historical_totals(self):
+        from tools.distribution import _check_report_coverage
+        root = Path(__file__).resolve().parents[1]
+        folder = root / "sces/releases" / qualification._RC2_RELEASE
+        report = parse((folder / "qualification.json").read_bytes())
+        path = root / "registry/coverage/snapshots/2026-12-26-rc2-controlled-revalidation.json"
+        saved = parse(path.read_bytes())
+        _check_report_coverage(saved, report)
+        counts = saved["assessment"]["qualification"]
+        self.assertEqual(counts["recorded_independently_reviewed_claims"], 38548)
+        for value in (0, 38183, 38196, 38197, 38549):
+            counts["recorded_independently_reviewed_claims"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(DataError, "offline coverage"):
+                _check_report_coverage(saved, report)
+
+    def test_rc2_questionnaire_cannot_acquire_selected_status_from_an_archive(self):
+        from tools.knowledge import _check_archived_vocabulary
+        for status in ("selected-sces", "archive-observation", "unverified", None):
+            snapshot = {"revision": qualification._RC2_RELEASE, "question_vocabulary_qualification": status}
+            with self.subTest(status=status), self.assertRaisesRegex(DataError, "question vocabulary"):
+                _check_archived_vocabulary(snapshot, encode({"sha256": digest(encode(snapshot))}))
+
     def test_same_edition_cannot_redefine_classification(self):
         files = example()
         doc = product.projection(files)

@@ -477,6 +477,26 @@ def _has_active_selection(catalog):
     return path.exists() or path.is_symlink()
 
 
+# Frozen RC2 registry snapshot, independently of any digest in catalog.json.
+_RC2_COVERAGE = "62c675aeb20383b8a7c14edadda1ff4c77a2c1cd933524fbef4d7610a6930b27"
+
+
+def _check_report_coverage(snapshot, report):
+    from .qualification import _RC2_RELEASE
+
+    if report["release"] != _RC2_RELEASE:
+        return
+    recorded = snapshot["assessment"]["qualification"]
+    # Historical reviews include claims outside the active selection. Only
+    # the selected inventory and the registered count agree one for one.
+    reviewed = recorded.get("recorded_independently_reviewed_claims")
+    require(type(reviewed) is int and len(report["verifications"]) // 2 <= reviewed
+            and recorded.get("recorded_claim_revisions") == report["coverage"]["registered"]
+            and recorded.get("selected_claims") == report["coverage"]["selected"]
+            and sha256(encode(snapshot)).hexdigest() == _RC2_COVERAGE,
+            "offline coverage differs from the pinned RC2 selection")
+
+
 def _apply_bundle_evidence(catalog, assessment, snapshot):
     require(_exact_file(catalog.root / DISCOVERY_EXPORT) == encode(discovery_export(catalog)),
             "offline catalog export differs from the complete discovery data and coverage snapshot digest")
@@ -485,6 +505,13 @@ def _apply_bundle_evidence(catalog, assessment, snapshot):
     require(all(type(value) is int and value >= 0 for value in counts.values())
             and counts["recorded_independently_reviewed_claims"] + counts["recorded_invalidated_claim_revisions"]
             <= counts["recorded_claim_revisions"], "invalid recorded evidence counts in offline coverage")
+    # Discovery-only commands can read these totals before loading claims.
+    from .qualification import _RC2_REPORT
+    path = catalog.root / ARCHIVED_REPORT
+    rc2_report = path.exists() and sha256(_exact_file(path)).hexdigest() == _RC2_REPORT
+    if rc2_report or snapshot.get("snapshot") == f"{SNAPSHOTS}/2026-12-26-rc2-controlled-revalidation.json":
+        require(rc2_report and sha256(encode(snapshot)).hexdigest() == _RC2_COVERAGE,
+                "offline coverage differs from the pinned RC2 selection")
     assessment["qualification"].update(counts)
 
 
@@ -501,13 +528,16 @@ def _bundle_recorded_selection(snapshot):
     return {"accepted_entities": accepted, "selected_claims": selected, "status": status}
 
 
-def check_archive_selection(catalog, claims, entities):
+def check_archive_selection(catalog, claims, entities, *, report=None):
     """Reconcile a distribution's licensing inventory with recorded coverage."""
     require(not (catalog.root / "sces/advisories").exists(),
             "a source checkout with SCES advisories cannot use an offline licensing projection")
     if not any((catalog.root / name).exists() for name in (DISCOVERY_EXPORT, COVERAGE)):
         return  # Standalone licensing projection without a discovery ledger.
-    recorded = _bundle_recorded_selection(_current_snapshot(catalog))
+    saved = _current_snapshot(catalog)
+    if report is not None:
+        _check_report_coverage(saved, report)
+    recorded = _bundle_recorded_selection(saved)
     require(recorded["status"] == "qualified-selection"
             and isinstance(claims, list) and len(claims) == recorded["selected_claims"],
             "offline selected claim count differs from recorded coverage")
