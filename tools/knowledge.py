@@ -454,6 +454,23 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities, *, bind
     return snapshot
 
 
+def _archive_claims(manifest, report_raw, claims_raw):
+    """Bind development observations to the selected report without granting authority."""
+    from .qualification import _verified_archived_claims
+    report = decode(report_raw)
+    require(isinstance(report, dict) and report.get("repository") == "software-commons/license-index"
+            and report.get("dataset") == "license-index" and report.get("synthetic") is False
+            and report.get("outcome") == "structure-and-recorded-review-qualified"
+            and report.get("release") == manifest["release"]
+            and report.get("source_commit") == manifest["source_commit"],
+            "offline qualification report differs from snapshot")
+    rows = _verified_archived_claims(report, claims_raw)
+    coverage = report.get("coverage")
+    require(isinstance(coverage, dict) and type(coverage.get("selected")) is int
+            and coverage["selected"] == len(rows), "offline report selection count differs")
+    return rows
+
+
 def load_knowledge(catalog, policy):
     """Load checked SCES data or explicitly unverified archive observations."""
     if policy is not None:
@@ -467,7 +484,8 @@ def load_knowledge(catalog, policy):
     require(snapshot_path.is_file() and manifest_path.is_file(),
             "active publication requires --policy with the pinned SCES checkout; "
             "offline bundles need a checked qualified snapshot")
-    archive_names = (ARCHIVED_SNAPSHOT, ARCHIVED_CLAIMS, ARCHIVED_ENTITIES,
+    from .distribution import ARCHIVED_REPORT, check_archive_selection
+    archive_names = (ARCHIVED_REPORT, ARCHIVED_SNAPSHOT, ARCHIVED_CLAIMS, ARCHIVED_ENTITIES,
                      ARCHIVED_MANIFEST, DEFINITIONS, BINDINGS,
                      "licensing/clauses/v1.json")
     archived_bytes = {name: _exact_file(local_path(catalog.root, name))
@@ -498,8 +516,7 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    from .distribution import check_archive_selection
-    selected_claims = decode(claims_raw)
+    selected_claims = _archive_claims(manifest, archived_bytes[ARCHIVED_REPORT], claims_raw)
     check_archive_selection(catalog, selected_claims, entities)
     catalog_revision = decode(clause_header)["knowledge_revision"]
     snapshot = _checked_archived_projection(

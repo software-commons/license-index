@@ -496,7 +496,7 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(result["clauses"], 1)
 
     def test_offline_rebundle_uses_exact_checked_archive_bytes(self):
-        names = ("licensing/qualified-snapshot-v1.json",
+        names = ("selection/qualification.json", "licensing/qualified-snapshot-v1.json",
                  "licensing/selected-claims-v1.json",
                  "licensing/qualified-entities-v1.json",
                  "licensing/qualified-snapshot-manifest-v1.json",
@@ -504,6 +504,7 @@ class DistributionTests(unittest.TestCase):
                  "licensing/attribute-bindings/v1.json",
                  "licensing/clauses/v1.json")
         frozen = {name: ("checked " + name).encode() for name in names}
+        frozen["selection/qualification.json"] = encode({"release": "fixture"})
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             for name in (*names, "research/sources/offline.json",
@@ -536,6 +537,9 @@ class DistributionTests(unittest.TestCase):
             # identically, including member order and metadata.
             source_bundle = root / "source-bundle.zip"
             source_catalog = {**frozen}
+            report_path = root / "sces/releases/fixture/qualification.json"
+            report_path.parent.mkdir(parents=True)
+            report_path.write_bytes(frozen["selection/qualification.json"])
             projected = {name: frozen[name] for name in names
                          if name.startswith("licensing/qualified-")
                          or name == "licensing/selected-claims-v1.json"}
@@ -566,6 +570,10 @@ class DistributionTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(frozen.get(name, b"{}"))
             catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+
+            report_path = root / "sces/releases/fixture/qualification.json"
+            report_path.parent.mkdir(parents=True)
+            report_path.write_bytes(encode({"release": "fixture"}))
 
             def change_after_validation(*_args, **_kwargs):
                 for name in names:

@@ -9,7 +9,8 @@ from commons_engine import CONTRACT, Engine, digest, encode, package_bytes, pars
 from commons_engine.algorithms import dependency_order
 
 from .atomic_file import write_license
-from .distribution import bundle_members, validate_build_destination, validate_discovery, write_bundle
+from .distribution import (ARCHIVED_REPORT as REPORT, bundle_members, validate_build_destination,
+                           validate_discovery, write_bundle)
 from .knowledge import (
     ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, finding_claims, load_knowledge,
 )
@@ -21,7 +22,6 @@ from .vocabulary import PROFILE, PROFILE_SHA256
 PROFILE_NAME = "interpretation/" + PROFILE
 OPERATIONS = "operations-v1.json"
 RULES_NAME = "interpretation/" + OPERATIONS
-REPORT = "selection/qualification.json"
 SCHEMA = "software-commons/license-observations"
 METADATA = {"kind": "string", "lifecycle": "string", "edition": "string",
             "assessed": "strings", "openQuestions": "strings"}
@@ -297,8 +297,7 @@ def build(catalog, output, *, policy, development=None):
     members, report = bundle_members(catalog, policy=policy, data_only=development is None)
     require(report is not None and ARCHIVED_SNAPSHOT in members, "no selected observation set to export")
     report_path = catalog.root / "sces/releases" / report["release"] / "qualification.json"
-    report_raw = _exact_file(report_path)
-    require(decode(report_raw) == report, "selected report changed during the build")
+    report_raw = members[REPORT]
     data = {key: raw for key, raw in members.items() if not key.startswith("tools/")
             and key not in {"license-index", "license-index.cmd"}}
     archive, identity = product_bytes(data, report_raw)

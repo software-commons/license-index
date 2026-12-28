@@ -70,6 +70,22 @@ class ProjectionTests(unittest.TestCase):
             report = root / "sces/releases" / active["release"] / "qualification.json"
             self.assertIn("--report-sha256 " + digest(report.read_bytes()), workflow)
 
+    def test_development_claims_are_bound_to_report_parts(self):
+        from tools.knowledge import _archive_claims
+        files = example()
+        manifest = parse(files[product.ARCHIVED_MANIFEST])
+        raw = files[product.ARCHIVED_CLAIMS]
+        report = files[product.REPORT]
+        claims = parse(raw)
+        self.assertEqual(_archive_claims(manifest, report, raw), claims)
+        claims[0]["claim"]["limitations"] = ["changed"]
+        changed = encode(claims)
+        manifest["selected_claims_sha256"] = digest(changed)
+        with self.assertRaisesRegex(DataError, "artifact digest mismatch"):
+            _archive_claims(manifest, report, changed)
+        with self.assertRaisesRegex(DataError, "report differs"):
+            _archive_claims(dict(manifest, release="another"), report, raw)
+
     def test_rehashed_claim_text_must_match_fixed_report(self):
         files = example()
         doc = product.projection(files)

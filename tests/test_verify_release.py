@@ -179,7 +179,8 @@ class VerifyReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "title and body SHA-256"):
             verify(raw, digest, tag="v1.0.0")
         notes = "d" * 64
-        result = {"published_at": "2026-11-23T08:00:00Z",
+        result = {"asset_created_at": "2026-11-23T07:59:58Z", "asset_updated_at": "2026-11-23T07:59:59Z",
+                  "published_at": "2026-11-23T08:00:00Z",
                   "release_url": "https://github.com/software-commons/license-index/releases/tag/v1.0.0"}
         with patch("tools.verify_release.fetch_public_archive",
                    return_value=(self.zip_path.read_bytes(), result)) as fetch:
@@ -202,7 +203,9 @@ class VerifyReleaseTests(unittest.TestCase):
         self.assertEqual(offline["authorization_record"]["principal"], decision["principal"])
         with patch("tools.verify_release.fetch_public_archive",
                    return_value=(self.zip_path.read_bytes(),
-                                 {"release_url": "fixture", "published_at": decision["approved_at"]})) as fetch:
+                                 {"release_url": "fixture", "published_at": decision["approved_at"],
+                                  "asset_created_at": decision["approved_at"],
+                                  "asset_updated_at": decision["approved_at"]})) as fetch:
             public = verify(raw, **options)
         self.assertEqual(public["authorization_record"], offline["authorization_record"])
         self.assertEqual(fetch.call_args.args[1:3], (decision["tag"], decision["publication_commit"]))
@@ -220,14 +223,28 @@ class VerifyReleaseTests(unittest.TestCase):
         other = encode(dict(decision, approved_at=late))
         with self.assertRaisesRegex(DataError, "authorization after"):
             verify(raw, authorization=other, authorization_digest=describe(other)["sha256"])
-        public = {"published_at": decision["approved_at"]}
+        public = {"published_at": decision["approved_at"], "asset_created_at": decision["approved_at"],
+                  "asset_updated_at": decision["approved_at"]}
         with patch("tools.verify_release.fetch_public_archive", return_value=(self.zip_path.read_bytes(), public)):
             verify(raw, **auth)
+            for key in ("asset_created_at", "asset_updated_at"):
+                for value in (None, late, "2026-11-23T08:00:00"):
+                    with self.subTest(key=key, value=value), self.assertRaises(DataError):
+                        public[key] = value
+                        verify(raw, **auth)
+                public[key] = decision["approved_at"]
             public["published_at"] = late
             with self.assertRaisesRegex(DataError, "publication after"):
                 verify(raw, **auth)
             with self.assertRaisesRegex(DataError, "publication after"):
                 verify(raw, describe(raw)["sha256"], tag="v1.0.0", notes_digest="d" * 64)
+
+    def test_local_authorization_must_already_be_effective(self):
+        raw = self.pack()
+        receipt = encode(dict(self.authorization(raw), approved_at="2098-12-31T23:59:59Z"))
+        with self.assertRaisesRegex(DataError, "not yet effective"):
+            verify(raw, archive_path=self.zip_path, authorization=receipt,
+                   authorization_digest=describe(receipt)["sha256"])
 
     def test_public_release_cannot_precede_its_recorded_approval(self):
         raw = self.pack()
@@ -247,7 +264,8 @@ class VerifyReleaseTests(unittest.TestCase):
                     verify(raw, **options)
 
         timestamp = "2026-11-23T08:00:00.100000+00:00"
-        with patch("tools.verify_release.fetch_public_archive", return_value=(archive, {"published_at": timestamp})):
+        with patch("tools.verify_release.fetch_public_archive", return_value=(archive, {
+                "published_at": timestamp, "asset_created_at": timestamp, "asset_updated_at": timestamp})):
             self.assertEqual(verify(raw, **options)["public_release"]["published_at"], timestamp)
 
     def test_cli_reads_the_authorization_and_pins_the_local_archive(self):

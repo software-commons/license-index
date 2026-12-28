@@ -267,7 +267,9 @@ ADAPTIVE_BUNDLE_SUPPORT = set(LICENSING_CATALOGS) | {
 }
 assert ADAPTIVE_BUNDLE_SUPPORT <= BUNDLE_SUPPORT
 
+ARCHIVED_REPORT = "selection/qualification.json"
 ARCHIVED_LICENSING_PROJECTION = (
+    ARCHIVED_REPORT,
     "licensing/qualified-snapshot-v1.json",
     "licensing/selected-claims-v1.json",
     "licensing/qualified-entities-v1.json",
@@ -1646,6 +1648,11 @@ def bundle_members(catalog, *, policy=None, data_only=False):
     projected = (licensing_projection_artifacts(
         catalog, report, checked_claims, catalog_bytes=catalog_bytes)
         if report is not None and catalog_bytes is not None else {})
+    if projected:
+        report_path = root / "sces/releases" / report["release"] / "qualification.json"
+        report_raw = _exact_file(report_path)
+        require(decode(report_raw) == report, "selected report changed during the build")
+        projected[ARCHIVED_REPORT] = report_raw
     files.update(projected)
     if data_only:
         require(projected, "an actionable edition requires the selected licensing catalogs")

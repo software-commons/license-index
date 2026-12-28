@@ -176,6 +176,11 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         require(published <= deadline, "publication after evidence deadline")
         if decision is not None:
             require(published >= approved, "GitHub release was published before the recorded owner approval")
+        # Draft assets can predate publication. A later upload or edit must
+        # independently fall inside the evidence window.
+        created = parse_utc_timestamp(public.get("asset_created_at"), "GitHub asset creation")
+        updated = parse_utc_timestamp(public.get("asset_updated_at"), "GitHub asset update")
+        require(created <= updated <= deadline, "invalid asset chronology or attachment after evidence deadline")
     else:
         require(notes_digest is None and archive_path.is_file(), "supply a local regular ZIP file")
         require(archive_path.stat().st_size == archive["bytes"],
@@ -202,7 +207,9 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
                                           "approved_at": decision["approved_at"], "tag": decision["tag"],
                                           "data_license": decision["data_license"], "scope": decision["scope"]}
     if archive_path is not None and decision is not None:
-        require(datetime.now(timezone.utc) <= deadline, "authorization expired at evidence deadline")
+        now = datetime.now(timezone.utc)
+        require(approved <= now, "authorization is not yet effective")
+        require(now <= deadline, "authorization expired at evidence deadline")
     return result
 
 

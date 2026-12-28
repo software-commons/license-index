@@ -30,7 +30,8 @@ class PublicReleaseTests(unittest.TestCase):
         self.asset_url = f"{self.web}/releases/download/qualified%2Fv1.0%2Bscope/license-scope.ZIP"
         self.notes = {"name": "Qualified release v1.0", "body": "Data license, scope, and provenance.\n"}
         self.notes_digest = sha256(encode(self.notes)).hexdigest()
-        self.asset_record = {"id": 123, "name": self.descriptor["name"], "state": "uploaded",
+        self.asset_record = {"created_at": "2026-01-02T03:04:01Z", "updated_at": "2026-01-02T03:04:02Z",
+                             "id": 123, "name": self.descriptor["name"], "state": "uploaded",
                              "url": f"{self.api}/releases/assets/123", "browser_download_url": self.asset_url,
                              "size": self.descriptor["bytes"], "digest": f"sha256:{self.descriptor['sha256']}"}
         self.release = {**self.notes, "id": 53, "draft": False, "published_at": "2026-01-02T03:04:05Z",
@@ -57,6 +58,8 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertEqual(metadata, {
             "repository": REPOSITORY, "repository_id": REPOSITORY_ID, "commit": self.commit, "tag": self.tag,
             "asset_id": 123, "asset_url": self.asset_url, "release_id": 53, "release_url": self.release_url,
+            "asset_created_at": self.asset_record["created_at"],
+            "asset_updated_at": self.asset_record["updated_at"],
             "published_at": self.release["published_at"],
             "notes_sha256": self.notes_digest,
         })

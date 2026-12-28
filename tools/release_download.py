@@ -130,6 +130,8 @@ def _public_identity(github, tag, expected_commit, descriptor, notes_sha256):
         "release_url": release_url,
         "published_at": published_at,
         "asset_id": asset_id,
+        "asset_created_at": asset.get("created_at"),
+        "asset_updated_at": asset.get("updated_at"),
         "asset_url": asset_url,
         "notes_sha256": notes_sha256,
     }
