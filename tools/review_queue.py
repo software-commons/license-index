@@ -62,13 +62,12 @@ def _verify_run(row, path, snapshot, branch, merge, *, admission=False):
     if admission:
         pulls = row.get("pull_requests")
         _require(isinstance(pulls, list) and len(pulls) == 1 and isinstance(pulls[0], dict)
-                 and _positive_id(pulls[0].get("number")) and pulls[0]["number"] == snapshot.number,
-                 "GitHub workflow does not identify a single matching pull request")
-        for side, ref, sha in (("base", BASE_REF, snapshot.base), ("head", branch, snapshot.head)):
-            item = pulls[0].get(side)
-            _require(isinstance(item, dict) and item.get("ref") == ref and item.get("sha") == sha
-                     and isinstance(item.get("repo"), dict) and item["repo"].get("id") == snapshot.repository_id,
-                     f"GitHub workflow has a different pull request {side}")
+                 and _positive_id(pulls[0].get("number")),
+                 "GitHub workflow does not identify a single pull request")
+        head = pulls[0].get("head")
+        _require(isinstance(head, dict) and head.get("ref") == branch and head.get("sha") == snapshot.head
+                 and isinstance(head.get("repo"), dict) and head["repo"].get("id") == snapshot.repository_id,
+                 "GitHub workflow has a different pull request head")
     for key in ("repository", "head_repository"):
         repository = row.get(key)
         _require(isinstance(repository, dict) and repository.get("id") == snapshot.repository_id
@@ -85,17 +84,26 @@ def _selected_runs(github, listing_path, snapshot, branch, merge, *, admission=F
         path = _required_workflow(row)
         if path in candidates:
             binding = _verify_run(row, path, snapshot, branch, merge, admission=admission)
+            if admission and row["pull_requests"][0]["number"] != snapshot.number:
+                continue
             number = binding["run_number"]
             _require(number not in candidates[path], f"GitHub returned ambiguous {path} runs")
-            candidates[path][number] = (binding, _successful(row))
+            candidates[path][number] = (binding, row)
 
     selected = {}
     for path, runs in candidates.items():
         _require(bool(runs), f"GitHub has no {path} run for the exact merge group")
         _require(len({binding["workflow_id"] for binding, _ in runs.values()}) == 1,
                  f"GitHub returned ambiguous workflow IDs at {path}")
-        binding, success = runs[max(runs)]
-        _require(success, f"The latest GitHub {path} run did not complete successfully")
+        binding, row = runs[max(runs)]
+        if admission:
+            # A base update can leave earlier runs on the same PR head. Select
+            # by run number before checking the base, never by success or base.
+            base = row["pull_requests"][0].get("base")
+            _require(isinstance(base, dict) and base.get("ref") == BASE_REF and base.get("sha") == snapshot.base
+                     and isinstance(base.get("repo"), dict) and base["repo"].get("id") == snapshot.repository_id,
+                     "GitHub workflow has a different pull request base")
+        _require(_successful(row), f"The latest GitHub {path} run did not complete successfully")
         selected[path] = binding
     _require(len({binding["check_suite_id"] for binding in selected.values()}) == len(selected),
              "GitHub returned ambiguous check suites for the merge-group workflows")

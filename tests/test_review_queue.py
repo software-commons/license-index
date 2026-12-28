@@ -141,6 +141,36 @@ class AdmissionObservationTests(unittest.TestCase):
         with self.assertRaises(SnapshotError):
             self.observe()
 
+    def test_previous_base_does_not_block_current_runs_or_supply_a_fallback(self):
+        old = deepcopy(self.runs)
+        for run in old:
+            run.update(id=run["id"] + 900, run_number=6, check_suite_id=run["check_suite_id"] + 900)
+            run["pull_requests"][0]["base"]["sha"] = QUEUE_SHA
+        self.api.responses[self.endpoint] = _rows("workflow_runs", [old[0], *self.runs, old[1]])
+        observed = self.observe()["workflows"]
+        self.assertEqual([observed[path]["id"] for path in (DOMAIN_PATH, SCES_PATH)], [11, 12])
+        for run in self.runs:
+            with self.subTest(path=run["path"]):
+                run["conclusion"] = "failure"
+                with self.assertRaisesRegex(SnapshotError, "latest GitHub"):
+                    self.observe()
+                run["conclusion"] = "success"
+
+    def test_latest_stale_base_cannot_be_skipped_for_an_older_matching_success(self):
+        stale = deepcopy(self.runs[0])
+        stale.update(id=913, run_number=8, check_suite_id=914)
+        stale["pull_requests"][0]["base"]["sha"] = QUEUE_SHA
+        self.api.responses[self.endpoint] = _rows("workflow_runs", [*self.runs, stale])
+        with self.assertRaisesRegex(SnapshotError, "pull request base"):
+            self.observe()
+
+    def test_reused_branch_only_selects_runs_for_this_pull(self):
+        foreign = deepcopy(self.runs[0])
+        foreign.update(id=913, run_number=8, check_suite_id=914, conclusion="failure")
+        foreign["pull_requests"][0]["number"] += 1
+        self.api.responses[self.endpoint] = _rows("workflow_runs", [foreign, *self.runs])
+        self.assertEqual(self.observe()["workflows"][DOMAIN_PATH]["id"], 11)
+
     def test_rejects_stale_and_mixed_evidence(self):
         for mutation in ("base", "head", "number", "attempt", "app", "event", "changed"):
             with self.subTest(mutation=mutation):
