@@ -5,6 +5,7 @@ from hashlib import sha256
 from contextlib import redirect_stderr
 from io import BytesIO, StringIO
 from pathlib import Path
+import os
 import subprocess
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -172,6 +173,32 @@ class ReleaseStageTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "late policy change"):
                 stage_pair(self.catalog, self.root, first, second, base=self.base)
         self.validate.assert_called_once()
+
+    def test_same_size_edit_during_hashing_invalidates_either_replica(self):
+        from tools.stage_release import _verify_staged_files
+        first, second = self.output, self.root / "replica.zip"
+        content = b"a" * (1024 * 1024 + 1)
+        request = {"archive": {"sha256": sha256(content).hexdigest(), "bytes": len(content)}}
+        for edit in (first, second):
+            with self.subTest(edit=edit):
+                for path in (first, second):
+                    path.write_bytes(content)
+                original = edit.stat()
+                hasher = sha256()
+
+                def update(block):
+                    hasher.update(block)
+                    if len(block) > 1:
+                        with edit.open("r+b") as writer:
+                            writer.write(b"b")
+                        # Make the change visible even on coarse timestamp filesystems.
+                        os.utime(edit, ns=(original.st_atime_ns, original.st_mtime_ns + 4000000000))
+
+                wrapped = SimpleNamespace(update=update, hexdigest=hasher.hexdigest)
+                with patch("tools.stage_release.sha256", side_effect=[sha256(), wrapped]):
+                    with self.assertRaisesRegex(DataError, "staged ZIP changed"):
+                        _verify_staged_files((first, second), request)
+                self.assertEqual(hasher.hexdigest(), request["archive"]["sha256"])
 
     def test_changed_first_zip_blocks_replica_requests(self):
         from tools.stage_release import collect

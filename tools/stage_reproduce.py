@@ -6,7 +6,7 @@ import sys
 
 from .records import Catalog, DataError, ROOT, encode, require
 from .atomic_file import InstallError, write_license
-from .stage_release import _check_request, _preflight_output, _stage_pair
+from .stage_release import _check_request, _preflight_output, _recheck_staged_files, _stage_pair
 
 
 def main(argv=None):
@@ -24,12 +24,17 @@ def main(argv=None):
         require(request not in {args.first.resolve(), args.second.resolve()},
                 "release request must be separate from both ZIP replicas")
         _preflight_output(args.root, args.second_request)
-        first, second, deadline = _stage_pair(
+        first, second, deadline, states = _stage_pair(
             Catalog(args.root), args.policy, args.first, args.second, args.base, schema=args.schema,
         )
-        write_license(args.second_request, encode(second), before_publish=lambda _: _check_request(args.policy, deadline))
+
+        def verify_inputs(_):
+            _check_request(args.policy, deadline)
+            _recheck_staged_files(states)
+
+        write_license(args.second_request, encode(second), before_publish=verify_inputs)
         payload = encode(first)
-        _check_request(args.policy, deadline)
+        verify_inputs(None)
     except (DataError, InstallError, OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(1, f"stage reproduction: {error}\n")
     sys.stdout.buffer.write(payload)

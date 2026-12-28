@@ -184,9 +184,26 @@ def _package(target, assets, metadata, deadline):
     return request, content
 
 
+def _file_state(info):
+    return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _recheck_staged_files(states):
+    # A previous replica may have changed while a later one was being read.
+    for path, (state, opened) in states.items():
+        try:
+            require(_file_state(path.lstat()) == state, f"staged ZIP changed: {path}")
+            with path.open("rb") as stream:
+                require(_file_state(os.fstat(stream.fileno())) == opened,
+                        f"staged ZIP changed: {path}")
+        except OSError as exc:
+            raise DataError(f"cannot recheck staged ZIP: {path}") from exc
+
+
 def _verify_staged_files(paths, request):
     """Check the actual output files, including edits during replica collection."""
     expected = request["archive"]
+    states = {}
     identities = set()
     for path in paths:
         try:
@@ -198,8 +215,11 @@ def _verify_staged_files(paths, request):
             identities.add(identity)
             digest = sha256()
             with path.open("rb") as stream:
-                require(os.path.samestat(before, os.fstat(stream.fileno())),
-                        f"staged ZIP replaced: {path}")
+                state = _file_state(before)
+                # On Windows lstat and fstat can expose different ctime values.
+                # Compare each clock against its own snapshot.
+                opened = _file_state(os.fstat(stream.fileno()))
+                require(opened[:-1] == state[:-1], f"staged ZIP replaced: {path}")
                 remaining = before.st_size
                 while remaining:
                     block = stream.read(min(1024 * 1024, remaining))
@@ -207,15 +227,21 @@ def _verify_staged_files(paths, request):
                     digest.update(block)
                     remaining -= len(block)
                 require(not stream.read(1), f"extended staged ZIP: {path}")
-            require(digest.hexdigest() == expected["sha256"] and os.path.samestat(before, path.lstat()),
+                require(opened == _file_state(os.fstat(stream.fileno())),
+                        f"staged ZIP changed during hashing: {path}")
+            states[path] = state, opened
+            require(digest.hexdigest() == expected["sha256"] and state == _file_state(path.lstat()),
                     f"staged ZIP differs from the request: {path}")
         except OSError as exc:
             raise DataError(f"cannot verify staged ZIP: {path}") from exc
+    _recheck_staged_files(states)
+    return states
 
 
 def stage(catalog, policy, output, base):
-    request, deadline = _stage(catalog, policy, output, base)
+    request, deadline, states = _stage(catalog, policy, output, base)
     _check_request(policy, deadline)
+    _recheck_staged_files(states)
     return request
 
 
@@ -235,8 +261,8 @@ def _stage(catalog, policy, output, base):
     _preflight_output(catalog.root, target)
     assets, metadata, checked = collect(catalog, policy, base)
     request, _ = _package(target, assets, metadata, checked[2])
-    _verify_staged_files((target,), request)
-    return request, checked[2]
+    states = _verify_staged_files((target,), request)
+    return request, checked[2], states
 
 
 def _schema_gate(policy, base, checked, catalog):
@@ -270,9 +296,10 @@ def _stage_pair(catalog, policy, first, second, base, *, schema):
     repeated, second_bytes = _package(second, repeated_assets, repeated_metadata, deadline)
     require(first_bytes == second_bytes and encode(request) == encode(repeated),
             "release replicas differ despite identical qualified inputs")
-    _verify_staged_files((first, second), request)
+    states = _verify_staged_files((first, second), request)
     _check_request(policy, deadline)
-    return request, repeated, deadline
+    _recheck_staged_files(states)
+    return request, repeated, deadline, states
 
 
 def main(argv=None):
@@ -283,9 +310,10 @@ def main(argv=None):
     parser.add_argument("--root", default=ROOT, type=Path, help="License Index Git checkout")
     args = parser.parse_args(argv)
     try:
-        result, deadline = _stage(Catalog(args.root), args.policy, args.output, args.base)
+        result, deadline, states = _stage(Catalog(args.root), args.policy, args.output, args.base)
         payload = encode(result)
         _check_request(args.policy, deadline)
+        _recheck_staged_files(states)
     except (DataError, InstallError, OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(1, f"stage release: {error}\n")
     sys.stdout.buffer.write(payload)
