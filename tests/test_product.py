@@ -1,6 +1,7 @@
 """Projection invariants, explicit uncertainty, and separation of data from authority."""
 
 from copy import deepcopy
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -474,3 +475,53 @@ class ExportTests(unittest.TestCase):
                 build()
                 self.assertTrue(first.is_file())
                 self.assertEqual(second.read_bytes(), b"knowledge")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX rollback")
+    def test_pair_preserves_replacement_during_rollback(self):
+        from tools import atomic_file
+        rename = os.rename
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            first, second = root / "development.zip", root / "knowledge.zip"
+            second.write_bytes(b"occupied")
+            for collision in (False, True):
+                def race(source, target, **kwargs):
+                    self.assertEqual(source, first.name)
+                    replacement = root / "concurrent"
+                    replacement.write_bytes(b"other writer")
+                    replacement.replace(first)
+                    rename(source, target, **kwargs)
+                    if collision:
+                        first.write_bytes(b"newer writer")
+
+                with patch.object(os, "rename", side_effect=race) as move:
+                    with self.assertRaises(atomic_file.InstallError) as caught:
+                        atomic_file.write_pair(first, b"ours", second, b"other")
+                    move.assert_called_once()
+                self.assertEqual(second.read_bytes(), b"occupied")
+                if collision:
+                    saved, = root.glob(".license-index-*.tmp/rollback")
+                    self.assertIn(str(saved), str(caught.exception))
+                    self.assertEqual(saved.read_bytes(), b"other writer")
+                    self.assertEqual(first.read_bytes(), b"newer writer")
+                else:
+                    self.assertEqual(first.read_bytes(), b"other writer")
+                first.unlink()
+
+    def test_reviewed_development_programs(self):
+        from tools import distribution as dist
+        root = Path(__file__).resolve().parents[1]
+        programs = {name: (root / name).read_bytes() for name in dist.BUNDLE_SUPPORT
+                    if name.startswith("tools/") or name in dist._LAUNCHERS}
+        dist._check_rc2_programs(programs)
+        for name in programs:
+            with self.subTest(name=name), self.assertRaises(DataError):
+                dist._check_rc2_programs({**programs, name: programs[name] + b" "})
+        with self.assertRaises(DataError):
+            dist._check_rc2_programs({**programs, "tools/extra.py": b""})
+        with self.assertRaises(DataError):
+            dist._check_rc2_programs({k: v for k, v in programs.items() if k != "license-index"})
+        pin = dist._RC2_PROGRAMS.encode()
+        programs["tools/distribution.py"] = programs["tools/distribution.py"].replace(pin, b"1" * 64)
+        with self.assertRaises(DataError):
+            dist._check_rc2_programs(programs)

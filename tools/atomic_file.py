@@ -302,6 +302,27 @@ def _pin_posix_target(directory, name, output, handles):
     return _PinnedPosixTarget(descriptor, info, digest)
 
 
+def _rollback_posix_pair(stage, directory, output, staged, recovery):
+    """Only unlink a private entry. A concurrent replacement must survive."""
+    try:
+        if not _posix_path_matches(output, directory, staged):
+            return
+        # The public name can change after inspection. Move whatever is there
+        # into our private directory, then check the actual displaced inode.
+        os.rename(output.name, recovery.name, src_dir_fd=directory, dst_dir_fd=stage)
+    except FileNotFoundError:
+        return
+    displaced = os.stat(recovery.name, dir_fd=stage, follow_symlinks=False)
+    if not os.path.samestat(displaced, staged):
+        try:
+            os.link(recovery.name, output.name, src_dir_fd=stage, dst_dir_fd=directory,
+                    follow_symlinks=False)
+        except OSError as error:
+            location = _posix_recovery_location(stage, recovery, displaced)
+            raise InstallError(f"Concurrent output retained at {location or recovery}") from error
+    os.unlink(recovery.name, dir_fd=stage)
+
+
 def _write_posix(output, content, force, dry_run, before_publish, after_publish=None):
     with ExitStack() as handles:
         directory = open_posix_parent(output)
@@ -367,12 +388,8 @@ def _write_posix(output, content, force, dry_run, before_publish, after_publish=
                         try:
                             after_publish()
                         except BaseException:
-                            # The private link keeps the inode alive through rollback.
-                            try:
-                                if os.path.samestat(stat_target(), staged):
-                                    os.unlink(output.name, dir_fd=directory)
-                            except FileNotFoundError:
-                                pass
+                            _rollback_posix_pair(stage, directory, output, staged,
+                                                 staging_path / stage_name / "rollback")
                             raise
             finally:
                 if not exchange_attempted:

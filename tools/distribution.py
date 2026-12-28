@@ -524,6 +524,32 @@ def _check_rc2_support(members):
                 f"RC2 schema differs from the reviewed edition: {name}")
 
 
+# Digest the complete launcher and tool set together so files from different
+# producers cannot be mixed. Only the current producer's own fixed-width
+# digest field is zeroed, after comparing it with this reader's trusted pin.
+_RC2_PROGRAMS = "a8c590e998a8d80d13fa2aea55cb47829075a302a62bd9b380bcc0d6faab75ce"
+_PROGRAMS_0_2_71 = "f881db52a70526e53021051375c71309f8efddb2d11d4bb8dd089d69c18f036c"
+_LAUNCHERS = {"license-index", "license-index.cmd"}
+
+
+def _program_digest(members, *, normalize=False):
+    inventory = {}
+    for name, raw in members.items():
+        if name not in _LAUNCHERS and not name.startswith("tools/"):
+            continue
+        if normalize and name == "tools/distribution.py":
+            field = f'_RC2_PROGRAMS = "{_RC2_PROGRAMS}"'.encode()
+            require(raw.count(field) == 1, "RC2 producer pin differs")
+            raw = raw.replace(field, b'_RC2_PROGRAMS = "' + b"0" * 64 + b'"')
+        inventory[name] = sha256(raw).hexdigest()
+    return sha256(encode(inventory)).hexdigest()
+
+
+def _check_rc2_programs(members):
+    require(_program_digest(members, normalize=True) == _RC2_PROGRAMS,
+            "RC2 development programs differ from the reviewed producer")
+
+
 def _check_rc2_directory(root):
     """Check the extracted files even when the interpreter uses installed schemas."""
     directory = root / "schemas"
@@ -533,6 +559,10 @@ def _check_rc2_directory(root):
     require(names == _RC2_SCHEMAS.keys(), "RC2 schema inventory differs from the reviewed edition")
     _check_rc2_support({name: _exact_file(local_path(root, name))
                         for name in names | {"knowledge/cases.json"}})
+    # A data-only projection carries no launcher or bundled interpreter.
+    if any((root / name).exists() for name in _LAUNCHERS | {"tools"}):
+        _check_rc2_programs({name: _exact_file(local_path(root, name))
+                             for name in BUNDLE_SUPPORT if name.startswith("tools/") or name in _LAUNCHERS})
 
 
 def _check_report_coverage(snapshot, report):
@@ -1778,6 +1808,11 @@ def bundle_members(catalog, *, policy=None, data_only=False):
     from .qualification import _RC2_REPORT
     if ARCHIVED_REPORT in members and sha256(members[ARCHIVED_REPORT]).hexdigest() == _RC2_REPORT:
         _check_rc2_support(members)
+        if not data_only:
+            _check_rc2_programs(members)
+    elif _is_evidence_omitting_bundle(catalog, None, policy) and _LAUNCHERS.intersection(members):
+        require(_program_digest(members) == _PROGRAMS_0_2_71,
+                "unrecognized offline development producer")
     return members, report
 
 
