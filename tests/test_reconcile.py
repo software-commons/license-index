@@ -254,6 +254,20 @@ class ReconcileTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "untrusted.json: SPDX replay candidate ID mismatch"):
             validate(Catalog(self.repo), base=base, spdx_archive=self.archive)
 
+    def test_unavailable_archive_retries_before_opening_the_exclusive_destination(self):
+        from urllib.error import HTTPError
+        fixture(self.archive)
+        _, source = self.read()
+        target = self.root / "download.tar.gz"
+        failure = HTTPError(source["archive"]["url"], 503, "unavailable", {}, io.BytesIO())
+        body = io.BytesIO(self.archive.read_bytes())
+        body.status = 200
+        with patch.object(spdx_replay, "build_opener") as opener, patch.object(reconcile, "sleep") as pause:
+            opener.return_value.open.side_effect = [failure, body]
+            spdx_replay.fetch_archive(source, target)
+            pause.assert_called_once_with(5)
+        self.assertEqual(target.read_bytes(), self.archive.read_bytes())
+
     def test_archive_replay_requires_exact_committed_acquisition(self):
         fixture(self.archive)
         _, source = self.read()

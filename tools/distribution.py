@@ -14,7 +14,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 from .atomic_file import write_license
 from .coverage_context import COVERAGE, SNAPSHOTS, validate_coverage_context
 from .qualification import _blob_hash, _exact_file, _git, _git_blobs, _qualified_historical, _validate_policy, check_history, qualified, qualified_session
-from .reconcile import RELEASE
+from .reconcile import RELEASE, open_pinned_get
 from .records import (
     COVERAGE_VERSION, COVERAGE_VERSIONS, DATA_COMMIT, DIMENSION_STATES, HEX_256, LEGACY_COVERAGE_VERSION,
     LGPL_V3_IDS, LGPL_V3_SUPPLEMENT, VERSION, Catalog, DataError,
@@ -337,7 +337,7 @@ def read_rights_document(url, *, root=None):
             data = body.read(RIGHTS_MAX_BYTES + 1)
     else:
         request = Request(url, headers={"User-Agent": "software-commons-license-index"}, method="GET")
-        with build_opener(NoRedirects()).open(request, timeout=20) as body:
+        with open_pinned_get(build_opener(NoRedirects()), request, timeout=20) as body:
             require(body.status == 200 and body.geturl() == url, "unexpected publisher rights response")
             data = body.read(RIGHTS_MAX_BYTES + 1)
     require(0 < len(data) <= RIGHTS_MAX_BYTES, "publisher rights document has invalid size")
@@ -527,7 +527,7 @@ def _check_rc2_support(members):
 # Digest the complete launcher and tool set together so files from different
 # producers cannot be mixed. Only the current producer's own fixed-width
 # digest field is zeroed, after comparing it with this reader's trusted pin.
-_RC2_PROGRAMS = "71946d1bbc4e24508fe0784e7d571e4b437a4f70692843dd38020c362e105b93"
+_RC2_PROGRAMS = "a3c3fdf9d6554329fe653b2fbd314e4fb9838163ee5f1396f4088b5c62e81ebb"
 _PROGRAMS_0_2_71 = "f881db52a70526e53021051375c71309f8efddb2d11d4bb8dd089d69c18f036c"
 _LAUNCHERS = {"license-index", "license-index.cmd"}
 

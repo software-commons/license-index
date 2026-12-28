@@ -896,6 +896,38 @@ class RightsTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "invalid rights digest"):
                 validate_texts(catalog, rights_reader=read)
 
+    def test_rights_get_retries_only_bounded_unavailable_responses(self):
+        from io import BytesIO
+        from urllib.error import HTTPError
+
+        def rejection(code=503, headers=None):
+            return HTTPError(CC_RIGHTS, code, "unavailable", headers or {}, BytesIO())
+
+        body = MagicMock(status=200)
+        body.__enter__.return_value = body
+        body.geturl.return_value = CC_RIGHTS
+        body.read.return_value = b"expected"
+        with patch("tools.distribution.build_opener") as build, patch("tools.reconcile.sleep") as pause:
+            attempt = build.return_value.open
+            failures = [rejection(headers={"Retry-After": "10"}), rejection()]
+            attempt.side_effect = [*failures, body]
+            self.assertEqual(read_rights_document(CC_RIGHTS), b"expected")
+            self.assertEqual([c.args for c in pause.call_args_list], [(10,), (15,)])
+            self.assertTrue(all(e.closed for e in failures))
+            self.assertEqual(len({id(c.args[0]) for c in attempt.call_args_list}), 1)
+            self.assertEqual(attempt.call_count, 3)
+            for error in (rejection(301), rejection(403), rejection(headers={"Retry-After": "60"}),
+                          rejection(headers={"Retry-After": "later"})):
+                pause.reset_mock()
+                attempt.side_effect = [error]
+                with self.assertRaises(HTTPError):
+                    read_rights_document(CC_RIGHTS)
+                pause.assert_not_called()
+            attempt.side_effect = [rejection() for _ in range(3)]
+            with self.assertRaises(HTTPError):
+                read_rights_document(CC_RIGHTS)
+            self.assertEqual(pause.call_count, 2)
+
     def test_network_reader_is_allowlisted_bounded_and_redirect_free(self):
         body = MagicMock(status=200)
         body.__enter__.return_value = body
