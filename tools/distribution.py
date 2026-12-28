@@ -481,6 +481,21 @@ def _has_active_selection(catalog):
 _RC2_COVERAGE = "62c675aeb20383b8a7c14edadda1ff4c77a2c1cd933524fbef4d7610a6930b27"
 
 
+_RC2_CASES = "29713d0614625f126ec09ee019d4bdfbda5fe729ef70966bdede17c9a076f571"
+
+
+def _check_rc2_cases(raw):
+    """Bind the reviewed expectations independently of sibling attachment hashes."""
+    from .qualification import _canonical
+
+    require(isinstance(raw, bytes), "missing RC2 conformance cases")
+    try:
+        actual = sha256(_canonical(decode(raw))).hexdigest()
+    except (ValueError, RecursionError) as exc:
+        raise DataError("invalid RC2 conformance cases") from exc
+    require(actual == _RC2_CASES, "RC2 conformance cases differ from the reviewed expectations")
+
+
 def _check_report_coverage(snapshot, report):
     from .qualification import _RC2_RELEASE
 
@@ -510,6 +525,7 @@ def _apply_bundle_evidence(catalog, assessment, snapshot):
     path = catalog.root / ARCHIVED_REPORT
     rc2_report = path.exists() and sha256(_exact_file(path)).hexdigest() == _RC2_REPORT
     if rc2_report or snapshot.get("snapshot") == f"{SNAPSHOTS}/2026-12-26-rc2-controlled-revalidation.json":
+        _check_rc2_cases(_exact_file(catalog.root / "knowledge/cases.json"))
         require(rc2_report and sha256(encode(snapshot)).hexdigest() == _RC2_COVERAGE,
                 "offline coverage differs from the pinned RC2 selection")
     assessment["qualification"].update(counts)

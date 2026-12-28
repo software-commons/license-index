@@ -80,6 +80,7 @@ class ProjectionTests(unittest.TestCase):
         active = parse((root / "sces/publication.json").read_bytes()) if (root / "sces/publication.json").exists() else None
         self.assertIn('cmp "$target/first/knowledge.zip" "$target/second/knowledge.zip"', workflow)
         self.assertIn('for replica in first second; do', workflow)
+        self.assertIn('unzip -p "$target/$replica/$archive.zip" knowledge/cases.json | cmp - knowledge/cases.json', workflow)
         self.assertIn('../action-policy/tools/qualification/knowledge.py', workflow)
         self.assertIn('"$target/$replica/knowledge.zip" knowledge/cases.json --index .', workflow)
         if active:
@@ -171,6 +172,22 @@ class ProjectionTests(unittest.TestCase):
             snapshot = {"revision": qualification._RC2_RELEASE, "question_vocabulary_qualification": status}
             with self.subTest(status=status), self.assertRaisesRegex(DataError, "question vocabulary"):
                 _check_archived_vocabulary(snapshot, encode({"sha256": digest(encode(snapshot))}))
+
+    def test_rc2_cases_are_independent_of_package_checksums(self):
+        from tools.distribution import _check_rc2_cases
+        raw = (Path(__file__).resolve().parents[1] / "knowledge/cases.json").read_bytes()
+        cases = parse(raw)
+        self.assertEqual(len(cases), 28)
+        _check_rc2_cases(raw)
+        _check_rc2_cases(encode(cases))
+        files = example()
+        files[product.REPORT] = encode(dict(parse(files[product.REPORT]), release=qualification._RC2_RELEASE))
+        cases[0]["expect"]["status"] = "supported"
+        for changed in (None, b"[]", b"{", encode(cases)):
+            if changed is not None:
+                files["knowledge/cases.json"] = changed
+            with self.subTest(changed=changed is None), self.assertRaisesRegex(DataError, "RC2 conformance cases"):
+                product.projection(files)
 
     def test_same_edition_cannot_redefine_classification(self):
         files = example()

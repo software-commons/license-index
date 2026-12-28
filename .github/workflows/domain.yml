@@ -232,6 +232,9 @@ jobs:
             cmp "$target/first/development.zip" "$target/second/development.zip"
             cmp "$target/first/knowledge.zip" "$target/second/knowledge.zip"
             for replica in first second; do
+              for archive in knowledge development; do
+                unzip -p "$target/$replica/$archive.zip" knowledge/cases.json | cmp - knowledge/cases.json || return 1
+              done
               python -I -B ../action-policy/tools/qualification/knowledge.py \
                 "$target/$replica/knowledge.zip" knowledge/cases.json --index . \
                 --report-sha256 06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c
