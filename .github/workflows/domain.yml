@@ -265,6 +265,14 @@ jobs:
               grep -F "RC2 schema inventory differs" "$target/error"
             done
             mv "$target/held.schema.json" "$target/offline/schemas/domain/generated-license-review-v1.schema.json"
+            mkdir "$target/offline/tools/index"
+            touch "$target/offline/tools/index/__init__.py"
+            if "$cli" --root "$target/offline" validate 2>"$target/error"; then
+              echo "Installed adapter accepted an extra package" >&2
+              return 1
+            fi
+            grep -F "RC2 program inventory differs" "$target/error"
+            mv "$target/offline/tools/index" "$target/held-package"
             echo "CI phase: development reproduction complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           validate_candidate() {

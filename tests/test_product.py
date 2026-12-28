@@ -525,3 +525,53 @@ class ExportTests(unittest.TestCase):
         programs["tools/distribution.py"] = programs["tools/distribution.py"].replace(pin, b"1" * 64)
         with self.assertRaises(DataError):
             dist._check_rc2_programs(programs)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX rollback")
+    def test_pair_preserves_in_place_writer_during_and_after_rollback(self):
+        from tools import atomic_file
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            first, second = root / "development.zip", root / "knowledge.zip"
+
+            def fail(*args):
+                writer = self.enterContext(first.open("wb"))
+                writer.write(b"concurrent")
+                writer.flush()
+                held.append(writer)
+                raise OSError("second failed")
+
+            held = []
+            with patch.object(atomic_file, "write_license", side_effect=fail):
+                with self.assertRaisesRegex(atomic_file.InstallError, "second failed") as caught:
+                    atomic_file.write_pair(first, b"ours", second, b"other")
+            saved, = root.glob(".license-index-*.tmp/rollback")
+            self.assertIn(str(saved), str(caught.exception))
+            self.assertFalse(first.exists())
+            self.assertFalse(second.exists())
+            self.assertEqual(saved.read_bytes(), b"concurrent")
+            atomic_file.write_pair(first, b"retry", second, b"done")
+            held[0].write(b" edit")
+            held[0].close()
+            self.assertEqual(saved.read_bytes(), b"concurrent edit")
+            self.assertEqual(first.read_bytes(), b"retry")
+
+    def test_extracted_inventory_rejects_extra_file_and_package(self):
+        from tools import distribution as dist
+        source = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "tools").mkdir()
+            for name in dist.BUNDLE_SUPPORT:
+                if name.startswith("tools/") or name in dist._LAUNCHERS:
+                    (root / name).write_bytes((source / name).read_bytes())
+            dist._check_extracted_programs(root)
+            extra = root / "tools/extra.py"
+            extra.write_bytes(b"")
+            with self.assertRaisesRegex(DataError, "program inventory"):
+                dist._check_extracted_programs(root)
+            extra.unlink()
+            package = root / "tools/index"
+            package.mkdir()
+            (package / "__init__.py").write_bytes(b"")
+            with self.assertRaisesRegex(DataError, "program inventory"):
+                dist._check_extracted_programs(root)

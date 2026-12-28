@@ -313,13 +313,17 @@ def _rollback_posix_pair(stage, directory, output, staged, recovery):
     except FileNotFoundError:
         return
     displaced = os.stat(recovery.name, dir_fd=stage, follow_symlinks=False)
-    if not os.path.samestat(displaced, staged):
-        try:
-            os.link(recovery.name, output.name, src_dir_fd=stage, dst_dir_fd=directory,
-                    follow_symlinks=False)
-        except OSError as error:
-            location = _posix_recovery_location(stage, recovery, displaced)
-            raise InstallError(f"Concurrent output retained at {location or recovery}") from error
+    if os.path.samestat(displaced, staged):
+        # Identical inode and bytes cannot rule out a writer holding an open
+        # descriptor. Keep the complete first file out of the retry path.
+        location = _posix_recovery_location(stage, recovery, displaced)
+        return location or recovery
+    try:
+        os.link(recovery.name, output.name, src_dir_fd=stage, dst_dir_fd=directory,
+                follow_symlinks=False)
+    except OSError as error:
+        location = _posix_recovery_location(stage, recovery, displaced)
+        raise InstallError(f"Concurrent output retained at {location or recovery}") from error
     os.unlink(recovery.name, dir_fd=stage)
 
 
@@ -387,9 +391,11 @@ def _write_posix(output, content, force, dry_run, before_publish, after_publish=
                     if after_publish is not None:
                         try:
                             after_publish()
-                        except BaseException:
-                            _rollback_posix_pair(stage, directory, output, staged,
-                                                 staging_path / stage_name / "rollback")
+                        except BaseException as error:
+                            saved = _rollback_posix_pair(stage, directory, output, staged,
+                                                         staging_path / stage_name / "rollback")
+                            if saved is not None:
+                                raise InstallError(f"{error}. First output retained at {saved}") from error
                             raise
             finally:
                 if not exchange_attempted:
