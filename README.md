@@ -1,6 +1,6 @@
 # Software Commons License Index
 
-License Index supplies versioned observations, license text references, questions, relationships and composition constraints. [License Tools](https://github.com/software-commons/license-tools) provides search, comparison, adaptive selection, drafting and installation. [Commons Engine](https://github.com/software-commons/commons-engine) reads the common dataset using only Python.
+License Index supplies versioned observations, license text references, questions, relationships and composition constraints. For selection and drafting see [License Tools](https://github.com/software-commons/license-tools). See the [Software Commons knowledge architecture](https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_ARCHITECTURE.md).
 
 **Development candidate.** The selected inputs for `0.2.107-rc2` cover 825 entities, including 543 active license editions. The 33 questions yield 17,919 assessed cells. A recorded finding can be unresolved, conditional or silent. Neither a catalog entry nor a text match establishes a right to use a work. See [research status](docs/RESEARCH_STATUS.md) for the evidence boundary.
 
