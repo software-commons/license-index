@@ -4,6 +4,12 @@ The sharded candidate and entity files are authoritative registry inputs. `resea
 
 For the version 3 dimension digest, map each exact SPDX identifier to its complete `dimensions` object. Serialize as UTF-8 JSON with sorted keys, two-space indentation, unescaped Unicode and one final LF. A change to an individual dimension's state, text or citations requires a new coverage snapshot even if aggregate counts stay the same.
 
+## Plan a revalidation
+
+From the checkout root, run `python -B -m tools.preflight_revalidation FULL_COMMIT` with the full Git commit containing a publication selection. The JSON inventory lists deadlines for the selected claims, their supporting premises and upstream sources. The first due group and the selected claims it affects are shown by default. Use `--through YYYY-MM-DDTHH:MM:SSZ` to include all deadlines up to and including a later UTC instant.
+
+The inventory uses committed records at the frozen source. It counts each exact revision once. Context and counterevidence are outside the supporting deadline calculation. Inspect both during reassessment along with withdrawals, adverse evidence, independent decisions and their separate time limits. An earlier or exclusive cutoff still controls. This planning command neither validates a release nor renews evidence.
+
 ## Reconcile an SPDX release
 
 1. Run `python -B -m tools.reconcile discover` at release adoption time to resolve the current stable tag, data commit and source XML commit. Record the archive acquisition digest. Check a publisher checksum if available and explicitly identify any locally measured transport digest.
