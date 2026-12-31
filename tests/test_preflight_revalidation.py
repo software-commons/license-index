@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from tools.preflight_revalidation import impact, preflight
 from tools.qualification import POLICY_DIGEST, REPOSITORY
@@ -77,6 +78,33 @@ class RevalidationTests(unittest.TestCase):
             impact(self.selected * 2, self.rows)
         with self.assertRaises(DataError):
             preflight(".", "main")
+
+    def test_exact_report_identity(self):
+        selection = {"release": "fixture", "dataset": "license-index", "schema_version": "1.0.0",
+                     "source_commit": "1" * 40, "claims": self.selected[:1]}
+        raw = encode(selection)
+        report = {**selection, "selection_sha256": sha256(raw).hexdigest(),
+                  "coverage": {"selected": 1}, "repository": REPOSITORY,
+                  "policy": "SCES-1.0", "policy_sha256": POLICY_DIGEST, "synthetic": False}
+
+        def plan(payload, manifest=raw):
+            with patch("tools.preflight_revalidation._git", side_effect=[b"commit", manifest, encode(payload), b""]), \
+                    patch("tools.preflight_revalidation._rows", return_value=self.rows):
+                return preflight(".", "2" * 40)
+
+        self.assertEqual(plan(report)["selected"], 1)
+        for value in (True, 1.0):
+            with self.subTest(revision=value), self.assertRaises(DataError):
+                plan({**report, "claims": [{**self.selected[0], "revision": value}]})
+            with self.subTest(count=value), self.assertRaises(DataError):
+                plan({**report, "coverage": {"selected": value}})
+
+        for field in ("dataset", "schema_version"):
+            for left, right in [(1, True), (1.0, 1), ("other", "other"),
+                                (selection[field], False), (False, selection[field])]:
+                with self.subTest(field=field, left=left, right=right), self.assertRaises(DataError):
+                    changed = encode({**selection, field: left})
+                    plan({**report, field: right, "selection_sha256": sha256(changed).hexdigest()}, changed)
 
     def test_only_frozen_records_count_and_a_changed_manifest_fails(self):
         with TemporaryDirectory() as folder:

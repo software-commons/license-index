@@ -7,7 +7,7 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
-from .qualification import _KEY, _blob_hash, _git, _git_blobs
+from .qualification import DATASET, SCHEMA_VERSION, _KEY, _blob_hash, _claim_key, _git, _git_blobs
 from .records import DATA_COMMIT, DataError, decode, encode, require
 from .review_evidence import (
     _SUPPORT, _bind_base_qualification, _key, _qualification_identity, _record_path, _revalidation_time,
@@ -102,8 +102,15 @@ def preflight(root, commit, through=None):
     payload = _git(root, "cat-file", "blob", f"{commit}:sces/releases/{slug}/qualification.json")
     report = decode(payload)
     _qualification_identity(report, slug)
+    require(selection["dataset"] == DATASET and selection["schema_version"] == SCHEMA_VERSION,
+            "unexpected selection dataset or schema")
     _bind_base_qualification(report, selection, raw)
-    require(report["claims"] == selection["claims"] and report["coverage"]["selected"] == len(selection["claims"]),
+    claims, selected = report["claims"], selection["claims"]
+    count = report["coverage"]["selected"]
+    # Python equality alone treats JSON true and 1.0 as integer 1.
+    require(isinstance(claims, list) and isinstance(selected, list)
+            and type(count) is int and count == len(selected) == len(claims)
+            and all(_claim_key(a) == _claim_key(b) for a, b in zip(claims, selected)),
             "report and selected claims differ")
     source = selection["source_commit"]
     require(DATA_COMMIT.fullmatch(source), "invalid frozen source")
